@@ -1,0 +1,12 @@
+import unittest
+from fastapi.testclient import TestClient
+from api import app
+class APITests(unittest.TestCase):
+    def setUp(self): self.client=TestClient(app)
+    def test_health(self): self.assertEqual(self.client.get('/api/health').json(),{'status':'ok'})
+    def test_match(self):
+        response=self.client.post('/api/analyze',json={'cv':'Python','job':'Python\nSQL'})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json()['score'],50)
+    def test_blank(self): self.assertEqual(self.client.post('/api/analyze',json={'cv':' ','job':'SQL'}).status_code,422)
+    def test_invalid_pdf(self): self.assertEqual(self.client.post('/api/pdf',files={'file':('bad.pdf',b'bad','application/pdf')}).status_code,422)

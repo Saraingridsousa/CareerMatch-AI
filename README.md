@@ -10,7 +10,7 @@ Candidate-first career development assistant. MVP em português.
 - Índice ponderado e exportação JSON.
 - Exemplo fictício e coach Gemini opcional.
 
-## Executar
+## Executar a interface Streamlit (alternativa)
 Python 3.10+.
 
 ```bash
@@ -30,4 +30,27 @@ Reconhecimento lexical com aliases e índice ponderado transparente. Não usa em
 `python -m unittest -v`
 
 ## Roadmap
-Embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; interface React/FastAPI; otimizador de currículo; entrevistas e acompanhamento de candidaturas.
+Embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; otimizador de currículo; entrevistas e acompanhamento de candidaturas.
+
+## Interface React + FastAPI (v0.2)
+
+Em dois terminais, na raiz do projeto:
+
+```bash
+pip install -r requirements-api.txt
+uvicorn api:app --reload
+```
+
+```bash
+cd frontend
+npm install
+npm run dev
+````
+
+Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface inclui modo claro/escuro, dashboard, upload, evidências, exemplo fictício, exportação JSON e plano baseado em regras. O coach Gemini continua disponível apenas na interface Streamlit.
+
+## Docker
+`docker build -t careermatch .` e `docker run --rm -p 8000:8000 careermatch`. Abra http://localhost:8000.
+
+## CI
+GitHub Actions executa testes Python e build TypeScript/Vite. Para executar testes API localmente, instale também httpx.

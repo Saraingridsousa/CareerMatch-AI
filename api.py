@@ -1,0 +1,44 @@
+from io import BytesIO
+from pathlib import Path
+from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from pypdf import PdfReader
+from engine import analyze
+import os, json
+
+app = FastAPI(title="CareerMatch AI")
+class AnalysisInput(BaseModel):
+    cv: str = Field(min_length=1,max_length=30000)
+    job: str = Field(min_length=1,max_length=30000)
+
+@app.get("/api/health")
+def health(): return {"status":"ok"}
+
+@app.post("/api/analyze")
+def match(data: AnalysisInput):
+    if not data.cv.strip() or not data.job.strip():
+        raise HTTPException(422,"Preencha os dois campos.")
+    return analyze(data.cv,data.job)
+
+@app.post("/api/pdf")
+async def pdf(file: UploadFile = File(...)):
+    try:
+        raw=await file.read(5_000_001)
+        if len(raw)>5_000_000: raise HTTPException(413,"Limite de 5 MB.")
+        if not raw.startswith(b"%PDF-"): raise HTTPException(422,"PDF inválido.")
+        reader=PdfReader(BytesIO(raw))
+        if len(reader.pages)>30: raise HTTPException(422,"Limite de 30 páginas.")
+        text="\n".join(p.extract_text() or "" for p in reader.pages).strip()
+        if not text: raise HTTPException(422,"PDF sem texto extraível. Cole o texto manualmente.")
+        return {"text":text[:30000]}
+    except HTTPException: raise
+    except Exception: raise HTTPException(422,"Não foi possível extrair o texto.")
+    finally: await file.close()
+
+dist=Path(__file__).parent/"frontend"/"dist"
+if dist.exists():
+    app.mount("/assets",StaticFiles(directory=dist/"assets"),name="assets")
+    @app.get("/")
+    def home(): return FileResponse(dist/"index.html")
