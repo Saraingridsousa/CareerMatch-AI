@@ -12,6 +12,7 @@ Candidate-first career development assistant. MVP em português.
 - Revisão de currículo baseada em evidências, com identificação de títulos de seção e recomendações que preservam fatos.
 - Exemplo fictício e coach de carreira com plano local de quatro semanas e complemento Gemini opcional.
 - Simulador de entrevistas técnicas e comportamentais, com checklist local e feedback Gemini opcional.
+- Kanban de candidaturas, favoritas e histórico de resumos em IndexedDB.
 
 ## Executar a interface Streamlit (alternativa)
 Python 3.10+.
@@ -37,7 +38,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas e acompanhamento de candidaturas.
 
-## Interface React + FastAPI (v0.7)
+## Interface React + FastAPI (v0.8)
 
 Em dois terminais, na raiz do projeto:
 
@@ -53,6 +54,10 @@ npm run dev
 ````
 
 Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface inclui modo claro/escuro, dashboard, upload, evidências, exemplo fictício, exportação JSON e plano baseado em regras. O coach de carreira está disponível também na interface React.
+
+## Career Tracker
+
+Abra **Minhas candidaturas** para cadastrar vagas, favoritar e mover cartões entre etapas por arraste ou seletor. Salve explicitamente um resumo numérico da análise atual. IndexedDB mantém os registros no perfil do navegador, sem conta ou sincronização; não guarda textos de currículos, descrições nem respostas. Até 200 vagas e 200 resumos. Exporte JSON ou apague os registros pela interface. Não use títulos com informações sensíveis; dados locais não são criptografados pela aplicação.
 
 ## Coach de carreira
 
