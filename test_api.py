@@ -21,3 +21,13 @@ class APITests(unittest.TestCase):
         response = self.client.post('/api/analyze', json={'cv':'Não tenho experiência com Python','job':'Python'})
         self.assertEqual(response.json()['score'], 0)
         self.assertEqual(response.json()['rows'][0]['status'], 'negative')
+
+    def test_optimizer_preserves_original(self):
+        cv = 'Experiência\nProjeto Python\nEstudando SQL'
+        response = self.client.post('/api/optimize', json={'cv':cv,'job':'Python\nSQL\nDocker'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['draft'], cv)
+        self.assertEqual(response.json()['score'], 33)
+
+    def test_optimizer_blank(self):
+        self.assertEqual(self.client.post('/api/optimize', json={'cv':' ','job':'Python'}).status_code, 422)

@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from engine import analyze
+from optimizer import review_resume
 from semantic import analyze_semantic, SemanticUnavailable
 import os, json
 
@@ -22,6 +23,13 @@ def match(data: AnalysisInput):
     if not data.cv.strip() or not data.job.strip():
         raise HTTPException(422,"Preencha os dois campos.")
     return analyze(data.cv,data.job)
+
+@app.post("/api/optimize")
+def optimize(data: AnalysisInput):
+    if not data.cv.strip() or not data.job.strip():
+        raise HTTPException(422, "Preencha os dois campos.")
+    return review_resume(data.cv, data.job)
+
 
 @app.post("/api/semantic")
 def semantic_match(data: AnalysisInput):
