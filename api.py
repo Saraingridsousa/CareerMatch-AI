@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from engine import analyze
+from semantic import analyze_semantic, SemanticUnavailable
 import os, json
 
 app = FastAPI(title="CareerMatch AI")
@@ -21,6 +22,18 @@ def match(data: AnalysisInput):
     if not data.cv.strip() or not data.job.strip():
         raise HTTPException(422,"Preencha os dois campos.")
     return analyze(data.cv,data.job)
+
+@app.post("/api/semantic")
+def semantic_match(data: AnalysisInput):
+    if not data.cv.strip() or not data.job.strip():
+        raise HTTPException(422, "Preencha os dois campos.")
+    try:
+        return analyze_semantic(data.cv, data.job)
+    except SemanticUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
+    except Exception:
+        raise HTTPException(503, "Não foi possível executar a análise semântica.")
+
 
 @app.post("/api/pdf")
 async def pdf(file: UploadFile = File(...)):
