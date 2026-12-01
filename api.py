@@ -8,7 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from engine import analyze
-from optimizer import review_resume
+from optimizer import review_resume, rewrite_excerpt
+from ai_service import AIUnavailable
 from analytics import compare_opportunities
 from coach import build_plan
 from interview import questions, feedback
@@ -127,6 +128,26 @@ def optimize(data: AnalysisInput):
     if not data.cv.strip() or not data.job.strip():
         raise HTTPException(422, "Preencha os dois campos.")
     return review_resume(data.cv, data.job)
+
+
+class RewriteInput(BaseModel):
+    excerpt: str = Field(min_length=1,max_length=1000)
+    skill: str = Field(min_length=1,max_length=100)
+    consent: bool = False
+
+
+@app.post("/api/optimize/rewrite")
+def rewrite(data: RewriteInput):
+    if not data.consent:
+        raise HTTPException(422, 'Autorize o envio do trecho selecionado.')
+    check_ai_budget(True)
+    try:
+        return {'suggestion':rewrite_excerpt(data.excerpt,data.skill),
+                'note':'Sugestão de IA. Confira cada fato e edite manualmente; nada foi alterado.'}
+    except ValueError as exc:
+        raise HTTPException(422,'Trecho ou competência inválidos.') from exc
+    except AIUnavailable as exc:
+        raise HTTPException(503,'IA indisponível. A revisão local continua disponível.') from exc
 
 
 @app.post("/api/semantic")

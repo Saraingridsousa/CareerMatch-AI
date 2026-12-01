@@ -8,13 +8,24 @@ BEHAVIORAL = {
     'challenge': 'Conte sobre uma situação desafiadora em um projeto. Qual era seu papel, o que fez e qual foi o resultado?',
     'learning': 'Descreva uma ocasião em que precisou aprender algo novo. Como organizou os estudos e aplicou o aprendizado?',
 }
+TECHNICAL = {
+    'SQL': 'Você precisa unir duas tabelas e calcular um indicador por grupo. Como escolheria os JOINs, trataria duplicatas e validaria o resultado?',
+    'Python': 'Como estruturaria um script Python que recebe dados de origem variável? Explique validação, tratamento de erros e testes.',
+    'Pandas': 'Você recebeu um CSV com valores ausentes e duplicados. Como investigaria, limparia e validaria os dados com Pandas?',
+    'Power BI': 'Como modelaria dados de vendas para um dashboard? Explique relacionamentos, medidas e validação dos indicadores.',
+    'Excel': 'Como construiria uma planilha de acompanhamento confiável? Explique fórmulas, validação, agregação e conferência.',
+    'React': 'Como organizaria uma tela React com busca assíncrona, estados de carregamento, erro e resultados?',
+    'Docker': 'Como empacotaria uma aplicação em Docker e garantiria configuração reproduzível, sem expor segredos?',
+    'ETL': 'Como desenharia um pipeline ETL com reprocessamento, qualidade de dados e tratamento de falhas?',
+    'Automação': 'Como escolheria uma etapa de processo para automatizar? Explique entradas, exceções, validação e métricas.',
+}
 RUBRIC = ['Contextualize a situação e seu papel.', 'Explique suas ações e decisões.',
           'Apresente um resultado verificável ou um aprendizado.', 'Se não tiver experiência, descreva com clareza uma abordagem hipotética.']
 
 
 def question_for(kind, skill=None):
     if kind == 'technical' and skill in SKILLS:
-        return f'Como você aplicaria {skill} em um projeto relacionado à vaga? Explique uma abordagem, como validaria o resultado e possíveis limitações.'
+        return TECHNICAL.get(skill, f'Como você aplicaria {skill} em um projeto relacionado à vaga? Explique uma abordagem, como validaria o resultado e possíveis limitações.')
     if kind in BEHAVIORAL and skill is None:
         return BEHAVIORAL[kind]
     raise ValueError('Pergunta inválida.')
