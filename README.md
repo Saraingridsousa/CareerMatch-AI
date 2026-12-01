@@ -34,9 +34,9 @@ Reconhecimento lexical com aliases, regras heurísticas de contexto e índice po
 Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos anotados em português e inglês. O relatório mede a correspondência de rótulos/pesos e pontuações esperadas. São casos de regressão, não uma estimativa de precisão no mundo real; a avaliação com currículos reais anonimizados e a calibração dos embeddings continuam no roadmap.
 
 ## Roadmap
-Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; otimizador de currículo; entrevistas e acompanhamento de candidaturas.
+Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; entrevistas e acompanhamento de candidaturas.
 
-## Interface React + FastAPI (v0.3)
+## Interface React + FastAPI (v0.4)
 
 Em dois terminais, na raiz do projeto:
 
@@ -52,6 +52,10 @@ npm run dev
 ````
 
 Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface inclui modo claro/escuro, dashboard, upload, evidências, exemplo fictício, exportação JSON e plano baseado em regras. O coach Gemini continua disponível apenas na interface Streamlit.
+
+## Otimizador de currículo
+
+Na interface React, informe currículo e vaga, abra **Otimizar currículo** e revise o texto em um editor separado. A revisão verifica títulos de seção reconhecíveis e recomendações por competência. O texto inicial é preservado; não são inventadas experiências. Exporte TXT ou utilize a impressão do navegador para salvar PDF. A revisão não certifica compatibilidade com ATS nem inspeciona o layout do PDF original.
 
 ## Busca semântica local (opcional)
 
