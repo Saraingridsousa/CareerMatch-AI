@@ -94,4 +94,4 @@ O modelo é carregado apenas de arquivos locais, com código remoto desativado. 
 A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro. A implantação pública não é executada pelo CI atual.
 
 ## CI
-GitHub Actions executa testes Python e build TypeScript/Vite. Para executar testes API localmente, instale também httpx.
+GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegador Chromium via Playwright. Para rodar os testes de navegador, instale as dependências Python, execute `npm install`, `npm run build` e `npx playwright install chromium` em `frontend`, depois `npm run test:e2e`. O Playwright inicia a API local com o build React. Para executar testes API localmente, instale também httpx.

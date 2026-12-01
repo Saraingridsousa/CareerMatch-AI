@@ -1,0 +1,51 @@
+import {test,expect} from '@playwright/test';
+
+test('demo analysis, resume review and local coach',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
+ await expect(page.getByText('67%',{exact:true})).toBeVisible();
+ await page.locator('.sidebar').getByRole('button',{name:'Otimizar currículo'}).click();
+ await page.getByRole('button',{name:'Revisar currículo'}).click();
+ await expect(page.getByRole('heading',{name:'Checklist de estrutura'})).toBeVisible();
+ await page.locator('.sidebar').getByRole('button',{name:'Coach de carreira'}).click();
+ await page.getByRole('button',{name:'Gerar plano local'}).click();
+ await expect(page.getByRole('heading',{name:'Seu plano de quatro semanas'})).toBeVisible();
+ await expect(page.getByText('0 de 12 atividades concluídas')).toBeVisible();
+});
+
+test('tracker persists across reload and supports stage changes',async({page})=>{
+ await page.goto('/');
+ await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
+ await page.getByLabel('Cargo / título').fill('Analista de Dados');
+ await page.getByLabel('Empresa (opcional)').fill('Empresa fictícia');
+ await page.getByRole('button',{name:'Adicionar vaga'}).click();
+ const card=page.locator('.tracker-card').filter({hasText:'Analista de Dados'});
+ await expect(card).toBeVisible();
+ await card.getByLabel('Etapa').selectOption('interview');
+ await expect(page.locator('.tracker-column').filter({has:page.getByText('Entrevistas',{exact:true})}).getByText('Analista de Dados')).toBeVisible();
+ await page.reload();
+ await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
+ await expect(page.locator('.tracker-card').getByText('Analista de Dados')).toBeVisible();
+ await expect(page.locator('.tracker-card').getByLabel('Etapa')).toHaveValue('interview');
+ await page.locator('.tracker-card').getByRole('button',{name:'Marcar favorita'}).click();
+ await expect(page.locator('.tracker-card').getByRole('button',{name:'Remover favorita'})).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Apagar dados locais'}).click();
+ await expect(page.locator('.tracker-card')).toHaveCount(0);
+});
+
+test('mobile navigation and interview practice',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await page.locator('.sidebar').getByRole('button',{name:'Simular entrevista'}).click();
+ await page.getByRole('button',{name:'Começar simulação'}).click();
+ await expect(page.getByText('PERGUNTA 1 DE 6')).toBeVisible();
+ await page.getByLabel('Sua resposta (evite nomes, documentos e outros dados pessoais)').fill('Eu usaria uma base fictícia e validaria as consultas com testes.');
+ await page.getByRole('button',{name:'Revisar resposta localmente'}).click();
+ await expect(page.getByRole('heading',{name:'Feedback de prática'})).toBeVisible();
+ await page.getByRole('button',{name:'Próxima'}).click();
+ await expect(page.getByText('PERGUNTA 2 DE 6')).toBeVisible();
+});
