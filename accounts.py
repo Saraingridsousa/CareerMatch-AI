@@ -2,6 +2,9 @@
 import base64
 import hashlib
 import hmac
+import json
+from typing import Literal
+from pydantic import BaseModel, Field
 import os
 import secrets
 import time
@@ -45,6 +48,7 @@ def database(url):
     with engine.begin() as db:
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_accounts (id VARCHAR(64) PRIMARY KEY, google_sub VARCHAR(255) UNIQUE NOT NULL, email VARCHAR(320) NOT NULL, name VARCHAR(200) NOT NULL)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_sessions (token_hash VARCHAR(64) PRIMARY KEY, account_id VARCHAR(64) NOT NULL REFERENCES cm_accounts(id) ON DELETE CASCADE, expires BIGINT NOT NULL)'))
+        db.execute(text('CREATE TABLE IF NOT EXISTS cm_trackers (account_id VARCHAR(64) PRIMARY KEY REFERENCES cm_accounts(id) ON DELETE CASCADE, revision INTEGER NOT NULL, payload TEXT NOT NULL)'))
     return engine
 
 
@@ -192,7 +196,73 @@ def delete_account(request: Request):
         raise HTTPException(401, 'Entre na sua conta.')
     with db_for(config).begin() as db:
         db.execute(text('DELETE FROM cm_sessions WHERE account_id=:id'), {'id':account['id']})
+        db.execute(text('DELETE FROM cm_trackers WHERE account_id=:id'), {'id':account['id']})
         db.execute(text('DELETE FROM cm_accounts WHERE id=:id'), {'id':account['id']})
     response = JSONResponse({'ok':True})
     response.delete_cookie(SESSION_COOKIE, **cookie_options(config))
     return response
+
+
+class Vacancy(BaseModel):
+    id: str = Field(min_length=1, max_length=100)
+    title: str = Field(min_length=1, max_length=100)
+    company: str = Field(max_length=100)
+    stage: Literal['saved','applied','interview','offer','closed']
+    favorite: bool
+    createdAt: str = Field(max_length=40)
+    updatedAt: str = Field(max_length=40)
+
+
+class Snapshot(BaseModel):
+    id: str = Field(min_length=1, max_length=100)
+    title: str = Field(min_length=1, max_length=100)
+    score: int | None = Field(ge=0, le=100)
+    required: int = Field(ge=0, le=200)
+    optional: int = Field(ge=0, le=200)
+    matched: int = Field(ge=0, le=200)
+    createdAt: str = Field(max_length=40)
+
+
+class Tracker(BaseModel):
+    vacancies: list[Vacancy] = Field(max_length=200)
+    history: list[Snapshot] = Field(max_length=200)
+
+
+class TrackerUpdate(BaseModel):
+    revision: int = Field(ge=0, le=2_000_000_000)
+    data: Tracker
+
+
+def require_account(request):
+    config = settings()
+    if not config:
+        raise HTTPException(503, 'Login indisponível.')
+    account = current_account(request, config)
+    if not account:
+        raise HTTPException(401, 'Sua sessão expirou. Entre novamente.')
+    return config, account
+
+
+@router.get('/tracker')
+def read_tracker(request: Request):
+    config, account = require_account(request)
+    with db_for(config).connect() as db:
+        row = db.execute(text('SELECT revision,payload FROM cm_trackers WHERE account_id=:id'), {'id':account['id']}).mappings().first()
+    return {'revision':row['revision'],'data':json.loads(row['payload'])} if row else {'revision':0,'data':{'vacancies':[],'history':[]}}
+
+
+@router.put('/tracker')
+def update_tracker(request: Request, update: TrackerUpdate):
+    config, account = require_account(request)
+    mutation_guard(request, config)
+    for items in (update.data.vacancies, update.data.history):
+        if len({item.id for item in items}) != len(items):
+            raise HTTPException(422, 'Identificadores duplicados.')
+    with db_for(config).begin() as db:
+        db.execute(text('INSERT INTO cm_trackers (account_id,revision,payload) VALUES (:id,0,:empty) ON CONFLICT (account_id) DO NOTHING'),
+                   {'id':account['id'],'empty':'{"vacancies":[],"history":[]}'})
+        result = db.execute(text('UPDATE cm_trackers SET revision=revision+1,payload=:payload WHERE account_id=:id AND revision=:revision'),
+                            {'payload':update.data.model_dump_json(),'id':account['id'],'revision':update.revision})
+        if result.rowcount != 1:
+            raise HTTPException(409, 'Dados alterados em outra sessão. Recarregue e tente novamente.')
+    return {'revision':update.revision+1,'data':update.data.model_dump()}

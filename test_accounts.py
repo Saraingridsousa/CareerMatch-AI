@@ -56,3 +56,24 @@ class AccountTests(unittest.TestCase):
     def test_unconfigured(self):
         self.assertFalse(self.client.get('/api/auth/me').json()['configured'])
         self.assertEqual(self.client.get('/api/auth/google').status_code, 503)
+
+
+    def test_tracker_isolation_and_conflict(self):
+        self.login()
+        headers = {'Origin':'http://localhost','X-CareerMatch-Action':'1'}
+        item = {'id':'one','title':'Dados Jr.','company':'Empresa fictícia','stage':'saved',
+                'favorite':False,'createdAt':'2026-12-01','updatedAt':'2026-12-01'}
+        payload = {'revision':0,'data':{'vacancies':[item],'history':[]}}
+        self.assertEqual(self.client.put('/api/auth/tracker',json=payload,headers=headers).status_code, 200)
+        self.assertEqual(self.client.put('/api/auth/tracker',json=payload,headers=headers).status_code, 409)
+        self.assertEqual(self.client.get('/api/auth/tracker').json()['data']['vacancies'][0]['id'], 'one')
+        other = TestClient(app, base_url='http://localhost')
+        self.assertEqual(other.get('/api/auth/tracker').status_code, 401)
+        start = other.get('/api/auth/google', follow_redirects=False)
+        params = parse_qs(urlparse(start.headers['location']).query)
+        with patch('accounts.exchange', return_value={'sub':'other','email':'other@example.com',
+                        'email_verified':True,'nonce':params['nonce'][0]}):
+            other.get('/api/auth/callback',params={'code':'fake','state':params['state'][0]},follow_redirects=False)
+        self.assertEqual(other.get('/api/auth/tracker').json()['data']['vacancies'], [])
+        self.assertEqual(self.client.delete('/api/auth/account',headers=headers).status_code, 200)
+        self.assertEqual(self.client.get('/api/auth/tracker').status_code, 401)
