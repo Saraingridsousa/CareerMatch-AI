@@ -6,7 +6,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
-COPY api.py engine.py semantic.py optimizer.py analytics.py ai_service.py coach.py interview.py security.py accounts.py ./
+COPY api.py engine.py semantic.py optimizer.py analytics.py ai_service.py coach.py interview.py security.py accounts.py library.py ./
 COPY --from=frontend /build/dist ./frontend/dist
 RUN groupadd --system appuser && useradd --system --gid appuser --no-create-home appuser
 USER appuser
