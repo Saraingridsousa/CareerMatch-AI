@@ -8,7 +8,7 @@ Candidate-first career development assistant. MVP em português.
 - Importação de currículo PDF digital ou texto.
 - Comparação contextual com descrição de vaga: requisitos, diferenciais, negações, aprendizado e evidências contraditórias.
 - Busca semântica opcional com embeddings multilíngues locais, sem alteração automática do índice.
-- Índice ponderado e exportação JSON.
+- Índice ponderado, exportação JSON e comparação de até três oportunidades por categoria.
 - Revisão de currículo baseada em evidências, com identificação de títulos de seção e recomendações que preservam fatos.
 - Exemplo fictício e coach Gemini opcional.
 

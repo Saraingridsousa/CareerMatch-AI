@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from engine import analyze
 from optimizer import review_resume
+from analytics import compare_opportunities
 from semantic import analyze_semantic, SemanticUnavailable
 import os, json
 
@@ -14,6 +15,23 @@ app = FastAPI(title="CareerMatch AI")
 class AnalysisInput(BaseModel):
     cv: str = Field(min_length=1,max_length=30000)
     job: str = Field(min_length=1,max_length=30000)
+
+class OpportunityInput(BaseModel):
+    title: str = Field(min_length=1,max_length=100)
+    description: str = Field(min_length=1,max_length=30000)
+
+
+class ComparisonInput(BaseModel):
+    cv: str = Field(min_length=1,max_length=30000)
+    jobs: list[OpportunityInput] = Field(min_length=1,max_length=3)
+
+
+@app.post("/api/compare")
+def compare(data: ComparisonInput):
+    if not data.cv.strip() or any(not j.title.strip() or not j.description.strip() for j in data.jobs):
+        raise HTTPException(422, "Preencha o currículo, os títulos e as descrições.")
+    return compare_opportunities(data.cv, [j.model_dump() for j in data.jobs])
+
 
 @app.get("/api/health")
 def health(): return {"status":"ok"}

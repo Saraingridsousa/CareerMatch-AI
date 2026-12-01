@@ -31,3 +31,12 @@ class APITests(unittest.TestCase):
 
     def test_optimizer_blank(self):
         self.assertEqual(self.client.post('/api/optimize', json={'cv':' ','job':'Python'}).status_code, 422)
+
+    def test_compare(self):
+        response = self.client.post('/api/compare', json={'cv':'Python','jobs':[{'title':'A','description':'Python'},{'title':'B','description':'SQL'}]})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([j['score'] for j in response.json()['opportunities']], [100,0])
+
+    def test_compare_limits(self):
+        response = self.client.post('/api/compare', json={'cv':'Python','jobs':[{'title':'A','description':'SQL'}]*4})
+        self.assertEqual(response.status_code, 422)
