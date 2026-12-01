@@ -44,12 +44,14 @@ if 'result' in st.session_state and st.session_state.result[:2]==(cv,job):
     if r['score'] is None: st.warning('Nenhuma competência do catálogo foi identificada na vaga. Não é possível calcular o índice.')
     else:
         matched=[x for x in rows if x['found']]; missing=[x for x in rows if not x['found']]
-        c,d,e=st.columns(3); c.metric('Cobertura textual',f"{r['score']}%"); d.metric('Competências mencionadas',len(matched)); e.metric('Sem evidência textual',len(missing))
+        c,d,e=st.columns(3); c.metric('Cobertura textual',f"{r['score']}%"); d.metric('Competências mencionadas',len(matched)); e.metric('Sem cobertura confirmada',len(missing))
         st.progress(r['score']/100)
-        st.caption('Índice de cobertura de competências reconhecidas: requisitos peso 2, diferenciais peso 1. Não mede proficiência, elegibilidade ou chance de contratação. Menções podem incluir negações; revise as evidências.')
+        st.caption('Índice de cobertura de competências reconhecidas: requisitos peso 2, diferenciais peso 1. Não mede proficiência, elegibilidade ou chance de contratação. Negações, aprendizado e contradições identificados pelas regras não recebem pontos; revise as evidências.')
         for x in rows:
             with st.expander(('✓ ' if x['found'] else '○ ')+x['skill']):
-                st.write('Vaga: '+ ' | '.join(x['requirement'])); st.write('Currículo: '+(' | '.join(x['evidence']) or 'Sem menção encontrada'))
+                st.write('Vaga: '+ ' | '.join(x['requirement'])); st.write('Currículo: '+(' | '.join(x['evidence']) or 'Sem menção positiva encontrada'))
+                st.caption({'mentioned':'Menção identificada','negative':'Negação identificada','learning':'Em aprendizado','review':'Evidência contraditória','missing':'Sem menção'}[x['status']])
+                if x['caution']: st.warning('Revisar: '+ ' | '.join(x['caution']))
         st.subheader('Próximos passos')
         for x in missing: st.write('• '+x['skill']+': revise se possui experiência comprovável; caso contrário, desenvolva um projeto prático.')
         st.download_button('Exportar diagnóstico JSON',json.dumps(r,ensure_ascii=False,indent=2),'diagnostico.json','application/json')
