@@ -24,7 +24,7 @@ streamlit run app.py
 ```
 
 ## IA opcional
-Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. O coach envia somente nomes de competências do catálogo e status, mediante consentimento.
+Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. O coach envia somente nomes de competências do catálogo, status, pesos e horas de estudo, mediante consentimento. O simulador, mediante consentimento separado, envia a pergunta e a resposta escrita ao Gemini.
 
 ## Método e limites
 Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. Não há banco de dados ou persistência intencional. Para implantação pública, revisar privacidade, logs, limites de uso e segurança de arquivos.
@@ -35,9 +35,9 @@ Reconhecimento lexical com aliases, regras heurísticas de contexto e índice po
 Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos anotados em português e inglês. O relatório mede a correspondência de rótulos/pesos e pontuações esperadas. São casos de regressão, não uma estimativa de precisão no mundo real; a avaliação com currículos reais anonimizados e a calibração dos embeddings continuam no roadmap.
 
 ## Roadmap
-Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; entrevistas e acompanhamento de candidaturas.
+Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas e acompanhamento de candidaturas.
 
-## Interface React + FastAPI (v0.6)
+## Interface React + FastAPI (v0.7)
 
 Em dois terminais, na raiz do projeto:
 
@@ -57,6 +57,10 @@ Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface in
 ## Coach de carreira
 
 Abra **Coach de carreira** depois de informar o currículo e a vaga. Selecione de 1 a 20 horas semanais, gere um plano local de quatro semanas, marque atividades e exporte o plano em JSON. O progresso é mantido apenas enquanto a página está aberta. Opcionalmente, configure `GEMINI_API_KEY` e `GEMINI_MODEL` no servidor, reinicie e autorize o envio dos nomes de competências, estados, pesos e orçamento de tempo. O currículo e a vaga completos não são enviados ao Gemini. Se o provedor falhar, o plano local permanece disponível. A configuração do Gemini não deve ser exposta em um serviço público sem proteção contra abuso e controle de custos.
+
+## Simulador de entrevistas
+
+Em **Simular entrevista**, gere até quatro perguntas técnicas baseadas nas competências reconhecidas da vaga e duas comportamentais. Responda, revise com o checklist local ou solicite feedback Gemini mediante consentimento individual. O Gemini recebe apenas a pergunta e a resposta; não inclua dados pessoais. O checklist local verifica aspectos superficiais de estrutura, não correção técnica. A IA pode errar e não atribui nota de seleção. Exporte a sessão em JSON antes de sair da página. Não há persistência nem registro de respostas intencional no servidor.
 
 ## Otimizador de currículo
 
