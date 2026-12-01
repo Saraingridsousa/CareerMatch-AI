@@ -1,8 +1,9 @@
+import SaveRecord from './SaveRecord';
 import React,{useEffect,useRef,useState} from 'react';
 import {Sparkles,CalendarDays,Download,ArrowRight} from 'lucide-react';
 
 type Plan={weeks:{week:number;focus:string;hours:number;tasks:string[];deliverable:string}[];skills:{skill:string;status:string;weight:number}[];mode:string;ai_advice:string|null;warning:string|null;note:string};
-export default function CareerCoach({cv,job,onMatch}:{cv:string;job:string;onMatch:()=>void}){
+export default function CareerCoach({cv,job,onMatch,accountId}:{cv:string;job:string;onMatch:()=>void;accountId?:string}){
  const [hours,setHours]=useState(5),[consent,setConsent]=useState(false),[configured,setConfigured]=useState(false),[plan,setPlan]=useState<Plan|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [completed,setCompleted]=useState<string[]>([]);
  const abort=useRef<AbortController|null>(null);
@@ -17,8 +18,8 @@ export default function CareerCoach({cv,job,onMatch}:{cv:string;job:string;onMat
  <label className="consent-check"><input type="checkbox" checked={consent} disabled={!configured||busy} onChange={e=>setConsent(e.target.checked)}/> Autorizo enviar nomes de competências, estados, prioridades e horas de estudo ao Gemini. O currículo e a descrição da vaga não serão enviados ao provedor.</label>
  <div className="actions"><button className="primary" disabled={busy} onClick={()=>run(false)}>{busy?'Gerando...':'Gerar plano local'}</button><button className="secondary" disabled={busy||!configured||!consent} onClick={()=>run(true)}><Sparkles size={16}/> Complementar com Gemini</button></div></div>
  {error&&<p className="error" role="alert">{error}</p>}
- {plan&&<div className="coach-report" aria-live="polite"><div className="sectionhead"><h2>Seu plano de quatro semanas</h2><button className="secondary" onClick={download}><Download size={16}/> Exportar JSON</button></div><div className="panel"><strong>{completed.length} de {total} atividades concluídas</strong><progress className="coach-progress" value={completed.length} max={total||1} aria-label="Atividades concluídas"/><p className="muted">{plan.note} O progresso é mantido apenas nesta página.</p></div>
+ {plan&&<div className="coach-report" aria-live="polite"><div className="sectionhead"><h2>Seu plano de quatro semanas</h2><button className="secondary" onClick={download}><Download size={16}/> Exportar JSON</button></div><div className="panel"><strong>{completed.length} de {total} atividades concluídas</strong><progress className="coach-progress" value={completed.length} max={total||1} aria-label="Atividades concluídas"/><p className="muted">{plan.note} O progresso permanece nesta página até você salvar na biblioteca.</p></div>
  <div className="coach-weeks">{plan.weeks.map(w=><div className="panel" key={w.week}><div className="kicker">SEMANA {w.week} · {w.hours}H</div><h2>{w.focus}</h2>{w.tasks.map((task,i)=>{const id=w.week+'-'+i;return <label key={id} className="consent-check"><input type="checkbox" checked={completed.includes(id)} onChange={e=>setCompleted(old=>e.target.checked?[...old,id]:old.filter(x=>x!==id))}/><span>{task}</span></label>})}<p><b>Entrega:</b> {w.deliverable}</p></div>)}</div>
- {plan.warning&&<p className="caution">{plan.warning} O plano local continua disponível.</p>}{plan.ai_advice&&<div className="panel"><h2><Sparkles size={17}/> Complemento gerado pelo Gemini</h2><p className="ai-output">{plan.ai_advice}</p><p className="muted">Conteúdo de IA: confira as sugestões antes de utilizá-las.</p></div>}</div>}
+ {accountId&&<div className="panel"><SaveRecord accountId={accountId} payload={{kind:'plan',weeks:plan.weeks,completed}} label="Salvar plano e progresso na conta"/><p className="muted">Depois de salvar, continue o progresso pela biblioteca. Cada novo salvamento cria outro registro.</p></div>}{plan.warning&&<p className="caution">{plan.warning} O plano local continua disponível.</p>}{plan.ai_advice&&<div className="panel"><h2><Sparkles size={17}/> Complemento gerado pelo Gemini</h2><p className="ai-output">{plan.ai_advice}</p><p className="muted">Conteúdo de IA: confira as sugestões antes de utilizá-las.</p></div>}</div>}
  </>}</section>
 }
