@@ -32,3 +32,21 @@ class LibraryTests(AccountTests):
         self.assertEqual(self.client.get('/api/auth/library',headers={'X-CareerMatch-Account':'wrong'}).status_code,409)
         self.assertEqual(self.client.delete('/api/auth/account',headers=headers).status_code,200)
         self.assertEqual(self.client.get('/api/auth/library',headers=headers).status_code,401)
+
+
+    def test_plan_progress_and_resume_filter(self):
+        account = self.login()
+        headers = {'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':account['id']}
+        path = '/api/auth/library'
+        weeks = [{'week':i,'focus':'SQL','hours':5,'tasks':['Estudar','Praticar'],'deliverable':'Projeto'} for i in range(1,5)]
+        data = self.client.post(path,json={'title':'Plano','payload':{'kind':'plan','weeks':weeks,'completed':[]}},headers=headers).json()
+        progress = path+'/'+data['id']+'/progress'
+        self.assertEqual(self.client.patch(progress,json={'task':'1-0','checked':True},headers=headers).status_code,200)
+        result = self.client.patch(progress,json={'task':'2-1','checked':True},headers=headers)
+        self.assertEqual(result.json()['payload']['completed'],['1-0','2-1'])
+        self.assertEqual(self.client.patch(progress,json={'task':'5-0','checked':True},headers=headers).status_code,422)
+        with patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'0'}):
+            self.assertEqual(self.client.post(path,json={'title':'CV','payload':{'kind':'resume','text':'FICTICIO','consent':True}},headers=headers).status_code,201)
+            result = self.client.get(path+'?include_resumes=false',headers=headers)
+            self.assertNotIn('FICTICIO',result.text)
+            self.assertEqual(len(result.json()['records']),1)

@@ -7,6 +7,9 @@
 - [x] Testes de regressão e configuração de testes Chromium.
 - [ ] Validar CI do candidato a release e screenshots gerados.
 - [x] Implementar autenticação Google opcional e tracker sincronizado.
+- [x] Dashboard pessoal, biblioteca opt-in, planos persistentes e importação de visitante.
+- [x] Reescrita assistida de trecho autorizado e perguntas técnicas específicas.
+- [ ] Revisar política de privacidade de produção, controles de acesso ao banco, retenção, backups e quotas individuais de IA.
 - [ ] Configurar credenciais OAuth e banco SQL persistente; validar Google real, revogação e sincronização em dois dispositivos.
 - [ ] Criar serviço Render e conferir plano, HTTPS e limites de recursos.
 - [ ] Testar URL pública com o exemplo fictício e conferir bloqueio dos endpoints restritos.

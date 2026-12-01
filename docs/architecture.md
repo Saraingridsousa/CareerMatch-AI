@@ -19,11 +19,11 @@ flowchart LR
 ```
 
 - **Interface:** Vite, componentes React, CSS responsivo. O visitante não requer cadastro; conta Google é opcional.
-- **API:** recebe texto limitado, responde JSON, não persiste currículos ou respostas.
+- **API:** recebe texto limitado, responde JSON, não persiste entradas automaticamente; a biblioteca salva currículos somente por ação explícita no modo completo.
 - **Motor:** pesos 2 para requisitos e 1 para diferenciais, com evidência textual e estados de cautela.
 - **Embeddings:** similaridade de cosseno opcional; sugestões não alteram o índice. Não há validação de qualidade em dados reais.
 - **IA generativa:** opcional, consentimento por ação, chaves no ambiente do servidor. O plano local permanece disponível.
-- **Persistência:** IndexedDB no perfil do navegador para visitantes; banco SQL isolado por conta autenticada para sincronizar títulos, empresas, etapas, favoritas e resumos numéricos salvos explicitamente.
+- **Persistência:** IndexedDB no perfil do navegador para visitantes; banco SQL isolado por conta autenticada para sincronizar títulos, empresas, etapas, favoritas e resumos numéricos salvos explicitamente; biblioteca SQL de versões opt-in, análise de competências, planos e resumos de entrevistas.
 - **Implantação:** Docker multi-stage, usuário não root, API e interface na mesma origem. Blueprint Render ativa modo demonstração.
 
 ## Fluxos e endpoints
@@ -41,6 +41,10 @@ flowchart LR
 | POST | /api/interview/feedback | Feedback local ou opcional Gemini |
 | POST | /api/pdf | Extração de PDF digital (modo completo) |
 | POST | /api/semantic | Busca semântica (modo completo) |
+| POST | /api/optimize/rewrite | Sugestão Gemini para trecho autorizado |
+| GET/POST | /api/auth/library | Listar/criar registros privados |
+| PATCH | /api/auth/library/{id}/progress | Atualizar atividade do plano |
+| DELETE | /api/auth/library/{id} | Excluir registro privado |
 
 ## Limites de segurança
 

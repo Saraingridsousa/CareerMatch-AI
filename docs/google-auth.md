@@ -33,8 +33,8 @@ No Render, configure a URL HTTPS exata e as credenciais nas variáveis de ambien
 - Código de autorização com state, nonce e PKCE; o servidor valida ID token com a biblioteca Google.
 - Conta identificada pelo sub do Google, não pelo e-mail. Sessões de sete dias, tokens opacos em cookies HttpOnly, Secure em HTTPS, armazenamento de hash, revogação no logout.
 - O tracker mantém registros separados por conta e usa revisão otimista para evitar sobrescrever alterações concorrentes.
-- A conta armazena identificador Google, nome, e-mail e os registros que o usuário salva. Não sincroniza currículo, descrição completa da vaga ou respostas de entrevista. Os dados do visitante ficam separados no navegador.
-- A exclusão de conta remove perfil, sessões e tracker. Não exclui a conta Google. Backups do provedor seguem sua política de retenção.
+- A conta armazena identificador Google, nome, e-mail e os registros que o usuário salva. A biblioteca sincroniza texto de currículo somente por ação explícita com consentimento no modo completo; não sincroniza descrição completa da vaga ou respostas de entrevista. Os dados do visitante ficam separados no navegador.
+- A exclusão de conta remove perfil, sessões, tracker e biblioteca. Não exclui a conta Google. Backups do provedor seguem sua política de retenção.
 
 ## 5. Antes de lançar
 

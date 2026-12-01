@@ -95,3 +95,19 @@ test('authenticated tracker uses the account API rather than guest storage',asyn
  await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
  await expect(page.locator('.tracker-card').getByText('Vaga sincronizada')).toBeVisible();
 });
+
+test('personal dashboard uses saved records and library supports filtering',async({page})=>{
+ const account={id:'dashboard-user',email:'ficticio@example.com',name:'Ana Fictícia'};
+ const records=[{id:'a1',title:'Dados Jr.',createdAt:1785500000,payload:{kind:'analysis',score:67,skills:[{skill:'Python',status:'mentioned',weight:2},{skill:'SQL',status:'missing',weight:1}]}},{id:'i1',title:'Prática SQL',createdAt:1785500000,payload:{kind:'interview',questions:6,answered:4,reviewed:3}}];
+ await page.route('**/api/auth/me',route=>route.fulfill({json:{configured:true,account}}));
+ await page.route('**/api/auth/tracker',route=>route.fulfill({json:{revision:0,data:{vacancies:[],history:[]}}}));
+ await page.route('**/api/auth/library*',route=>route.fulfill({json:{records}}));
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Olá, Ana!'})).toBeVisible();
+ await expect(page.locator('.dashboard-stat').filter({hasText:'Cobertura média registrada'}).getByText('67%')).toBeVisible();
+ await page.getByRole('button',{name:'Abrir minha biblioteca'}).click();
+ await expect(page.getByRole('heading',{name:'Dados Jr.'})).toBeVisible();
+ await page.getByRole('button',{name:'Entrevistas',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Prática SQL'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Dados Jr.'})).toHaveCount(0);
+});

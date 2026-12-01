@@ -2,7 +2,7 @@
 
 > Seu próximo passo começa aqui.
 
-**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.2), em português.
+**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.5), em português.
 
 [![CareerMatch CI](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
@@ -24,6 +24,8 @@ CareerMatch AI ajuda a interpretar requisitos de vagas, reconhecer evidências e
 - Simulador de entrevistas técnicas e comportamentais, com checklist local e feedback Gemini opcional.
 - Kanban de candidaturas, favoritas e histórico de resumos em IndexedDB para visitantes.
 - Login Google opcional com perfil e sincronização de registros em banco SQL; sem acesso à senha, Gmail ou Drive.
+- Dashboard personalizado com métricas de registros reais, biblioteca de versões de currículo opt-in, análises detalhadas, planos e resumos de prática.
+- Reescrita assistida por Gemini mediante autorização do trecho selecionado; perguntas técnicas contextualizadas.
 
 ## Executar a interface Streamlit (alternativa)
 Python 3.10+.
@@ -39,7 +41,7 @@ streamlit run app.py
 Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. O coach envia somente nomes de competências do catálogo, status, pesos e horas de estudo, mediante consentimento. O simulador, mediante consentimento separado, envia a pergunta e a resposta escrita ao Gemini.
 
 ## Método e limites
-Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. O tracker usa IndexedDB no navegador para visitantes ou banco SQL por conta autenticada para dados de candidaturas e resumos salvos explicitamente; currículos, descrições completas e respostas não são armazenados intencionalmente. A API limita corpos de requisição, evita eco de entradas em erros de validação, aplica cabeçalhos de segurança e limita chamadas Gemini por processo. O Docker executa como usuário não root. Para implantação pública, ainda são necessários HTTPS, limites de conexão e CPU/memória no proxy, isolamento do parser PDF, monitoramento sem conteúdo sensível e, para IA externa, autenticação e orçamento compartilhado entre réplicas.
+Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. O tracker usa IndexedDB no navegador para visitantes ou banco SQL por conta autenticada para dados de candidaturas e resumos salvos explicitamente; descrições completas e respostas não são armazenadas intencionalmente. O texto integral de currículos só é salvo com confirmação explícita em uma conta no modo completo (não na demonstração pública). O texto não é criptografado pela aplicação; configure proteção do banco e backups antes de permitir uso real. A API limita corpos de requisição, evita eco de entradas em erros de validação, aplica cabeçalhos de segurança e limita chamadas Gemini por processo. O Docker executa como usuário não root. Para implantação pública, ainda são necessários HTTPS, limites de conexão e CPU/memória no proxy, isolamento do parser PDF, monitoramento sem conteúdo sensível e, para IA externa, autenticação e orçamento compartilhado entre réplicas.
 
 ## Testes
 `python -m unittest -v`
@@ -49,7 +51,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, validação real de autenticação Google e preparação de publicação.
 
-## Interface React + FastAPI (v1.0.0-rc.2)
+## Interface React + FastAPI (v1.0.0-rc.5)
 
 Em dois terminais, na raiz do projeto:
 
@@ -72,19 +74,23 @@ Abra **Minhas candidaturas** para cadastrar vagas, favoritar e mover cartões en
 
 ## Conta Google (opcional)
 
-Acesse **Minha conta** para entrar com Google. Na primeira autenticação, o perfil é criado a partir da identidade verificada. Candidaturas e resumos da conta são sincronizados separadamente dos registros de visitante. Sair revoga a sessão; excluir conta remove o perfil, sessões e tracker sincronizado. A configuração fica desativada por padrão. Consulte [Configuração de autenticação e banco](docs/google-auth.md). Não use um arquivo SQLite no sistema efêmero do host gratuito para contas reais.
+Acesse **Minha conta** para entrar com Google. Na primeira autenticação, o perfil é criado a partir da identidade verificada. Candidaturas e resumos da conta são sincronizados separadamente dos registros de visitante. Sair revoga a sessão; excluir conta remove o perfil, sessões, tracker e biblioteca sincronizados. A configuração fica desativada por padrão. Consulte [Configuração de autenticação e banco](docs/google-auth.md). Não use um arquivo SQLite no sistema efêmero do host gratuito para contas reais.
+
+## Biblioteca pessoal e dashboard
+
+A pessoa autenticada vê indicadores calculados dos registros salvos, e pode importar vagas/resumos de visitante manualmente sem apagar o original. A biblioteca armazena até 10 versões de currículo (modo completo com consentimento), 30 análises detalhadas (competências, estados e pesos, sem texto), 30 planos de estudo com progresso e 30 resumos de entrevistas (contagens, sem respostas). Cada salvamento cria um registro; é possível carregar versões de currículo, concluir tarefas, excluir e exportar. O modo público não salva nem disponibiliza textos de currículo. A média de cobertura não mede evolução de proficiência. Consulte [notas de privacidade](docs/privacy.md).
 
 ## Coach de carreira
 
-Abra **Coach de carreira** depois de informar o currículo e a vaga. Selecione de 1 a 20 horas semanais, gere um plano local de quatro semanas, marque atividades e exporte o plano em JSON. O progresso é mantido apenas enquanto a página está aberta. Opcionalmente, configure `GEMINI_API_KEY` e `GEMINI_MODEL` no servidor, reinicie e autorize o envio dos nomes de competências, estados, pesos e orçamento de tempo. O currículo e a vaga completos não são enviados ao Gemini. Se o provedor falhar, o plano local permanece disponível. A configuração do Gemini não deve ser exposta em um serviço público sem proteção contra abuso e controle de custos.
+Abra **Coach de carreira** depois de informar o currículo e a vaga. Selecione de 1 a 20 horas semanais, gere um plano local de quatro semanas, marque atividades e exporte o plano em JSON. O progresso é mantido na página até ser salvo explicitamente na biblioteca da conta; o usuário pode continuar marcando atividades na biblioteca. Opcionalmente, configure `GEMINI_API_KEY` e `GEMINI_MODEL` no servidor, reinicie e autorize o envio dos nomes de competências, estados, pesos e orçamento de tempo. O currículo e a vaga completos não são enviados ao Gemini. Se o provedor falhar, o plano local permanece disponível. A configuração do Gemini não deve ser exposta em um serviço público sem proteção contra abuso e controle de custos.
 
 ## Simulador de entrevistas
 
-Em **Simular entrevista**, gere até quatro perguntas técnicas baseadas nas competências reconhecidas da vaga e duas comportamentais. Responda, revise com o checklist local ou solicite feedback Gemini mediante consentimento individual. O Gemini recebe apenas a pergunta e a resposta; não inclua dados pessoais. O checklist local verifica aspectos superficiais de estrutura, não correção técnica. A IA pode errar e não atribui nota de seleção. Exporte a sessão em JSON antes de sair da página. Não há persistência nem registro de respostas intencional no servidor.
+Em **Simular entrevista**, gere até quatro perguntas técnicas baseadas nas competências reconhecidas da vaga e duas comportamentais. Responda, revise com o checklist local ou solicite feedback Gemini mediante consentimento individual. O Gemini recebe apenas a pergunta e a resposta; não inclua dados pessoais. O checklist local verifica aspectos superficiais de estrutura, não correção técnica. A IA pode errar e não atribui nota de seleção. Exporte a sessão em JSON antes de sair da página. A conta pode salvar um resumo com contagens de perguntas respondidas/revisadas, mas não os textos das respostas.
 
 ## Otimizador de currículo
 
-Na interface React, informe currículo e vaga, abra **Otimizar currículo** e revise o texto em um editor separado. A revisão verifica títulos de seção reconhecíveis e recomendações por competência. O texto inicial é preservado; não são inventadas experiências. Exporte TXT ou utilize a impressão do navegador para salvar PDF. A revisão não certifica compatibilidade com ATS nem inspeciona o layout do PDF original.
+Na interface React, informe currículo e vaga, abra **Otimizar currículo** e revise o texto em um editor separado. A revisão verifica títulos de seção reconhecíveis e recomendações por competência. O texto inicial é preservado. A reescrita opcional via Gemini envia apenas o trecho escolhido de até 1000 caracteres e a competência, mediante consentimento; a sugestão deve ser revisada e copiada manualmente, pois IA pode inventar informações. Exporte TXT ou utilize a impressão do navegador para salvar PDF. A revisão não certifica compatibilidade com ATS nem inspeciona o layout do PDF original.
 
 ## Comparação de oportunidades
 

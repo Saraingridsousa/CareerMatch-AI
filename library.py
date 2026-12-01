@@ -92,7 +92,8 @@ class CreateRecord(StrictModel):
 
 
 class Progress(StrictModel):
-    completed: list[str] = Field(max_length=20)
+    task: str = Field(min_length=3,max_length=8)
+    checked: bool
 
 
 def serialize(row):
@@ -101,10 +102,13 @@ def serialize(row):
 
 
 @router.get('')
-def list_records(request: Request):
+def list_records(request: Request, include_resumes: bool = True):
     config, account = require_account(request)
     with db_for(config).connect() as db:
-        rows = db.execute(text('SELECT id,title,created_at,payload FROM cm_library WHERE account_id=:id ORDER BY created_at DESC,id DESC'), {'id':account['id']}).mappings()
+        query = 'SELECT id,title,created_at,payload FROM cm_library WHERE account_id=:id'
+        if public_demo() or not include_resumes:
+            query += " AND kind <> 'resume'"
+        rows = db.execute(text(query+' ORDER BY created_at DESC,id DESC'), {'id':account['id']}).mappings()
         records = [serialize(row) for row in rows]
     # Never expose stored resume text from the public demo.
     return {'records':[r for r in records if not public_demo() or r['payload']['kind'] != 'resume']}
@@ -150,7 +154,16 @@ def update_progress(request: Request, record_id: str, progress: Progress):
             raise HTTPException(404,'Plano não encontrado.')
         record = serialize(row)
         try:
-            plan = Plan.model_validate({**record['payload'],'completed':progress.completed})
+            original = Plan.model_validate(record['payload'])
+            valid = {f'{w.week}-{i}' for w in original.weeks for i in range(len(w.tasks))}
+            if progress.task not in valid:
+                raise ValueError('Atividade inválida')
+            completed = set(original.completed)
+            if progress.checked:
+                completed.add(progress.task)
+            else:
+                completed.discard(progress.task)
+            plan = Plan.model_validate({**record['payload'],'completed':sorted(completed)})
         except ValueError as exc:
             raise HTTPException(422,'Progresso inválido.') from exc
         record['payload'] = plan.model_dump()

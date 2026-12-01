@@ -7,7 +7,7 @@ import {listLibrary,RecordItem} from './libraryClient';
 export default function Dashboard({account,onNav}:{account:Account;onNav:(page:'match'|'tracker'|'library'|'coach'|'interview')=>void}){
  const [data,setData]=useState<{tracker:TrackerData;records:RecordItem[]}|null>(null),[error,setError]=useState('');
  const [retry,setRetry]=useState(0);
- useEffect(()=>{let live=true;setData(null);setError('');Promise.all([readRemoteTracker(account.id),listLibrary(account.id)]).then(([tracker,records])=>{if(live)setData({tracker,records})}).catch(e=>{if(live)setError(e instanceof Error?e.message:'Dados indisponíveis.')});return()=>{live=false}},[account.id,retry]);
+ useEffect(()=>{let live=true;setData(null);setError('');Promise.all([readRemoteTracker(account.id),listLibrary(account.id,false)]).then(([tracker,records])=>{if(live)setData({tracker,records})}).catch(e=>{if(live)setError(e instanceof Error?e.message:'Dados indisponíveis.')});return()=>{live=false}},[account.id,retry]);
  const analyses=data?.records.filter(r=>r.payload.kind==='analysis')??[];
  const scores=analyses.flatMap(r=>r.payload.kind==='analysis'&&typeof r.payload.score==='number'?[r.payload.score]:[]);
  const plans=data?.records.filter(r=>r.payload.kind==='plan')??[];

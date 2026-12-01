@@ -10,4 +10,4 @@ export async function libraryRequest<T>(accountId:string,path='',method='GET',bo
  if(!res.ok){const data=await res.json().catch(()=>null);throw new Error(typeof data?.detail==='string'?data.detail:'Não foi possível acessar a biblioteca.')}
  return res.json();
 }
-export async function listLibrary(accountId:string){return (await libraryRequest<{records:RecordItem[]}>(accountId)).records}
+export async function listLibrary(accountId:string,includeResumes=true){return (await libraryRequest<{records:RecordItem[]}>(accountId,includeResumes?'':'?include_resumes=false')).records}

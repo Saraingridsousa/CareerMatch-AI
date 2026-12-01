@@ -1,0 +1,14 @@
+# Notas de privacidade — versão candidata
+
+Documento técnico preliminar, não uma política de privacidade publicada nem declaração de conformidade legal. Antes de oferecer contas reais, o responsável pelo serviço deve definir identificação e contato do controlador, base legal, prazos de retenção, provedores, transferências internacionais, direitos e procedimento de atendimento.
+
+## Dados e finalidades
+
+- Visitante: IndexedDB mantém títulos de vagas, empresas, etapas, favoritas e resumos numéricos no navegador. O texto enviado para análise é processado no servidor, não automaticamente persistido.
+- Conta: identificador Google, nome, e-mail verificado, hash de sessão e registros de carreira salvos explicitamente. Não há acesso ao Gmail, Drive ou senha.
+- Biblioteca: análises contêm nomes de competências, estados e pesos; planos contêm atividades e progresso; entrevistas contêm apenas contagens; versões de currículo armazenam texto integral somente com ação explícita no modo completo. O banco não recebe descrições completas de vagas ou respostas de entrevista por esse mecanismo. Evite dados sensíveis nos títulos e textos.
+- IA externa: desativada no modo público. No modo completo, o coach pode enviar competências/estados/tempo; a entrevista, pergunta e resposta selecionadas; a reescrita, trecho escolhido e competência. Cada ação exige consentimento específico e a saída não deve ser tratada como verdade verificada.
+
+## Controle do usuário
+
+Registros podem ser exportados ou removidos na interface. Excluir conta remove perfil, sessões, tracker e biblioteca do banco ativo. Backups e logs de infraestrutura dependem de configuração do provedor; definir retenção antes do lançamento. O aplicativo não implementa criptografia de conteúdo no banco. Ativar TLS, acesso mínimo, backups protegidos e monitoramento antes de aceitar currículos reais. Não habilitar IA externa em hospedagem pública sem quotas individuais e orçamento. A demo deve utilizar dados fictícios.
