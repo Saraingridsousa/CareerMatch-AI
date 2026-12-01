@@ -36,7 +36,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; entrevistas e acompanhamento de candidaturas.
 
-## Interface React + FastAPI (v0.5)
+## Interface React + FastAPI (v0.6)
 
 Em dois terminais, na raiz do projeto:
 
@@ -51,7 +51,11 @@ npm install
 npm run dev
 ````
 
-Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface inclui modo claro/escuro, dashboard, upload, evidências, exemplo fictício, exportação JSON e plano baseado em regras. O coach Gemini continua disponível apenas na interface Streamlit.
+Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface inclui modo claro/escuro, dashboard, upload, evidências, exemplo fictício, exportação JSON e plano baseado em regras. O coach de carreira está disponível também na interface React.
+
+## Coach de carreira
+
+Abra **Coach de carreira** depois de informar o currículo e a vaga. Selecione de 1 a 20 horas semanais, gere um plano local de quatro semanas, marque atividades e exporte o plano em JSON. O progresso é mantido apenas enquanto a página está aberta. Opcionalmente, configure `GEMINI_API_KEY` e `GEMINI_MODEL` no servidor, reinicie e autorize o envio dos nomes de competências, estados, pesos e orçamento de tempo. O currículo e a vaga completos não são enviados ao Gemini. Se o provedor falhar, o plano local permanece disponível. A configuração do Gemini não deve ser exposta em um serviço público sem proteção contra abuso e controle de custos.
 
 ## Otimizador de currículo
 
