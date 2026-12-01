@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: careermatch-ai
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: CAREERMATCH_PUBLIC_DEMO
+        value: "1"

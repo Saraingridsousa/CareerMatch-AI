@@ -38,7 +38,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, sincronização autenticada opcional e preparação de publicação.
 
-## Interface React + FastAPI (v0.9)
+## Interface React + FastAPI (v1.0.0-rc.1)
 
 Em dois terminais, na raiz do projeto:
 
@@ -91,7 +91,9 @@ O modelo é carregado apenas de arquivos locais, com código remoto desativado. 
 
 ## Publicação e operação
 
-A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro. A implantação pública não é executada pelo CI atual.
+A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro. A implantação pública não é executada pelo CI atual. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
+
+O Blueprint ativa `CAREERMATCH_PUBLIC_DEMO=1`: PDF, embeddings e Gemini são bloqueados no servidor, independentemente das chaves configuradas. A interface orienta o uso de dados fictícios. Análise textual, revisão, comparação, plano local, entrevista local e tracker continuam disponíveis. Para testar localmente este modo, execute `docker run --rm -p 8000:8000 -e CAREERMATCH_PUBLIC_DEMO=1 careermatch`. O modo completo permanece disponível localmente sem essa variável.
 
 ## CI
 GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegador Chromium via Playwright. Para rodar os testes de navegador, instale as dependências Python, execute `npm install`, `npm run build` e `npx playwright install chromium` em `frontend`, depois `npm run test:e2e`. O Playwright inicia a API local com o build React. Para executar testes API localmente, instale também httpx.
