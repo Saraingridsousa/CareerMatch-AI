@@ -4,3 +4,7 @@ __pycache__/
 .streamlit/secrets.toml
 node_modules/
 dist/
+
+playwright-report/
+test-results/
+.pytest_cache/

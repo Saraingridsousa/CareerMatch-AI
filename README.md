@@ -36,9 +36,9 @@ Reconhecimento lexical com aliases, regras heurísticas de contexto e índice po
 Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos anotados em português e inglês. O relatório mede a correspondência de rótulos/pesos e pontuações esperadas. São casos de regressão, não uma estimativa de precisão no mundo real; a avaliação com currículos reais anonimizados e a calibração dos embeddings continuam no roadmap.
 
 ## Roadmap
-Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas e acompanhamento de candidaturas.
+Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, sincronização autenticada opcional e preparação de publicação.
 
-## Interface React + FastAPI (v0.8)
+## Interface React + FastAPI (v0.9)
 
 Em dois terminais, na raiz do projeto:
 
@@ -88,6 +88,10 @@ O modelo é carregado apenas de arquivos locais, com código remoto desativado. 
 
 ## Docker
 `docker build -t careermatch .` e `docker run --rm -p 8000:8000 careermatch`. Abra http://localhost:8000.
+
+## Publicação e operação
+
+A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro. A implantação pública não é executada pelo CI atual.
 
 ## CI
 GitHub Actions executa testes Python e build TypeScript/Vite. Para executar testes API localmente, instale também httpx.

@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+.env
+.env.*
+.streamlit/secrets.toml
+__pycache__
+**/__pycache__
+frontend/node_modules
+frontend/dist
+frontend/playwright-report
+frontend/test-results
