@@ -61,3 +61,37 @@ test('portfolio screenshots for desktop and mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'test-results/portfolio-mobile.png',fullPage:true});
 });
+
+test('visitor can explore without Google credentials',async({page})=>{
+ await page.route('**/api/auth/me',route=>route.fulfill({json:{configured:false,account:null}}));
+ await page.goto('/');
+ await page.locator('.sidebar').getByRole('button',{name:'Minha conta'}).click();
+ await expect(page.getByRole('button',{name:'Continuar com Google'})).toBeDisabled();
+ await page.getByRole('button',{name:'Continuar como visitante'}).click();
+ await expect(page.getByRole('button',{name:'Explorar demonstração'})).toBeVisible();
+});
+
+test('authenticated tracker uses the account API rather than guest storage',async({page})=>{
+ const account={id:'fictitious-id',email:'example@example.com',name:'Pessoa fictícia'};
+ let saved={revision:0,data:{vacancies:[],history:[]}};
+ await page.route('**/api/auth/me',route=>route.fulfill({json:{configured:true,account}}));
+ await page.route('**/api/auth/tracker',async route=>{
+  expect(route.request().headers()['x-careermatch-account']).toBe(account.id);
+  if(route.request().method()==='PUT'){
+   const input=route.request().postDataJSON();
+   expect(input.revision).toBe(saved.revision);
+   saved={revision:saved.revision+1,data:input.data};
+  }
+  await route.fulfill({json:saved});
+ });
+ await page.goto('/');
+ await page.locator('.sidebar').getByRole('button',{name:'Minha conta'}).click();
+ await expect(page.getByRole('heading',{name:'Pessoa fictícia'})).toBeVisible();
+ await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
+ await page.getByLabel('Cargo / título').fill('Vaga sincronizada');
+ await page.getByRole('button',{name:'Adicionar vaga'}).click();
+ await expect(page.locator('.tracker-card').getByText('Vaga sincronizada')).toBeVisible();
+ await page.reload();
+ await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
+ await expect(page.locator('.tracker-card').getByText('Vaga sincronizada')).toBeVisible();
+});
