@@ -1,13 +1,13 @@
 import re
 import unicodedata
 
-SKILLS = {'Python':['python'], 'SQL':['sql','postgresql','mysql'], 'Power BI':['power bi','powerbi'], 'Excel':['excel'], 'Pandas':['pandas'], 'Machine Learning':['machine learning','aprendizado de maquina'], 'Git':['git','github'], 'React':['react','reactjs'], 'TypeScript':['typescript'], 'JavaScript':['javascript'], 'Docker':['docker'], 'FastAPI':['fastapi'], 'ETL':['etl','elt'], 'Automação':['automacao','automation'], 'Análise de dados':['analise de dados','data analysis'], 'Comunicação':['comunicacao','communication'], 'Inglês':['ingles','english'], 'Tableau':['tableau'], 'AWS':['aws'], 'Azure':['azure'], 'Spark':['spark','pyspark'], 'R':['linguagem r','r programming'], 'NLP':['nlp','processamento de linguagem natural'], 'Java':['java'], 'Node.js':['node.js','nodejs'], 'Testes':['testes','testing'], 'ServiceNow':['servicenow']}
+SKILLS = {'Python':['python'], 'SQL':['sql','postgresql','postgres','mysql'], 'Power BI':['power bi','powerbi'], 'Excel':['excel'], 'Pandas':['pandas'], 'Machine Learning':['machine learning','aprendizado de maquina'], 'Git':['git','github'], 'React':['react','reactjs'], 'TypeScript':['typescript'], 'JavaScript':['javascript'], 'Docker':['docker'], 'FastAPI':['fastapi'], 'ETL':['etl','elt'], 'Automação':['automacao','automation'], 'Análise de dados':['analise de dados','data analysis'], 'Comunicação':['comunicacao','communication'], 'Inglês':['ingles','english'], 'Tableau':['tableau'], 'AWS':['aws'], 'Azure':['azure'], 'Spark':['spark','pyspark'], 'R':['linguagem r','r programming'], 'NLP':['nlp','processamento de linguagem natural'], 'Java':['java'], 'Node.js':['node.js','nodejs'], 'Testes':['testes','testing'], 'ServiceNow':['servicenow']}
 
 
 SKILLS.update({
     'Power Automate': ['power automate'], 'Power Query': ['power query'],
     'VBA': ['vba'], 'Google Apps Script': ['apps script'],
-    'PostgreSQL': ['postgresql', 'postgres'], 'MongoDB': ['mongodb'],
+    'MongoDB': ['mongodb'],
     'Linux': ['linux', 'ubuntu'], 'REST API': ['rest api', 'api rest', 'restful'],
     'HTML': ['html', 'html5'], 'CSS': ['css', 'css3'],
     'Next.js': ['next.js', 'nextjs'], 'Scikit-learn': ['scikit-learn', 'sklearn'],

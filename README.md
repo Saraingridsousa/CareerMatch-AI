@@ -6,7 +6,8 @@ Candidate-first career development assistant. MVP em português.
 
 ## Funcionalidades
 - Importação de currículo PDF digital ou texto.
-- Comparação com descrição de vaga e evidências de competências.
+- Comparação contextual com descrição de vaga: requisitos, diferenciais, negações, aprendizado e evidências contraditórias.
+- Busca semântica opcional com embeddings multilíngues locais, sem alteração automática do índice.
 - Índice ponderado e exportação JSON.
 - Exemplo fictício e coach Gemini opcional.
 
@@ -24,15 +25,15 @@ streamlit run app.py
 Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. O coach envia somente nomes de competências do catálogo e status, mediante consentimento.
 
 ## Método e limites
-Reconhecimento lexical com aliases e índice ponderado transparente. Não usa embeddings ainda. Não identifica proficiência, negações ou todos os requisitos. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. Não há banco de dados ou persistência intencional. Para implantação pública, revisar privacidade, logs, limites de uso e segurança de arquivos.
+Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. Não há banco de dados ou persistência intencional. Para implantação pública, revisar privacidade, logs, limites de uso e segurança de arquivos.
 
 ## Testes
 `python -m unittest -v`
 
 ## Roadmap
-Embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; otimizador de currículo; entrevistas e acompanhamento de candidaturas.
+Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; otimizador de currículo; entrevistas e acompanhamento de candidaturas.
 
-## Interface React + FastAPI (v0.2)
+## Interface React + FastAPI (v0.3)
 
 Em dois terminais, na raiz do projeto:
 
@@ -48,6 +49,17 @@ npm run dev
 ````
 
 Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface inclui modo claro/escuro, dashboard, upload, evidências, exemplo fictício, exportação JSON e plano baseado em regras. O coach Gemini continua disponível apenas na interface Streamlit.
+
+## Busca semântica local (opcional)
+
+O fluxo básico não precisa de um modelo de IA, chave externa ou conexão com serviços de terceiros. Para experimentar embeddings no back-end local:
+
+1. Instale `pip install -r requirements-semantic.txt`.
+2. Obtenha e revise um modelo Sentence Transformers multilíngue, por exemplo [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), em uma pasta local.
+3. Defina `CAREERMATCH_EMBEDDING_MODEL` com o caminho da pasta. Reinicie o servidor.
+4. Após uma análise, clique em **Buscar evidências relacionadas**.
+
+O modelo é carregado apenas de arquivos locais, com código remoto desativado. Nenhum currículo é enviado a uma API de embeddings. A busca considera até 48 trechos do currículo e 30 competências sem evidência lexical, com similaridade de cosseno e limiar experimental de 0,55. Isso não prova a competência, não mede probabilidade e não modifica a pontuação. Sem modelo, a API retorna 503 e a análise básica continua disponível. O Docker padrão não inclui as dependências nem os pesos opcionais.
 
 ## Docker
 `docker build -t careermatch .` e `docker run --rm -p 8000:8000 careermatch`. Abra http://localhost:8000.

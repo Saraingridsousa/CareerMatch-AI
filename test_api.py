@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from api import app
 class APITests(unittest.TestCase):
@@ -10,3 +11,13 @@ class APITests(unittest.TestCase):
         self.assertEqual(response.json()['score'],50)
     def test_blank(self): self.assertEqual(self.client.post('/api/analyze',json={'cv':' ','job':'SQL'}).status_code,422)
     def test_invalid_pdf(self): self.assertEqual(self.client.post('/api/pdf',files={'file':('bad.pdf',b'bad','application/pdf')}).status_code,422)
+
+    @patch.dict('os.environ', {'CAREERMATCH_EMBEDDING_MODEL': ''})
+    def test_semantic_unconfigured(self):
+        response = self.client.post('/api/semantic', json={'cv':'Python','job':'SQL'})
+        self.assertEqual(response.status_code, 503)
+
+    def test_contextual_match(self):
+        response = self.client.post('/api/analyze', json={'cv':'Não tenho experiência com Python','job':'Python'})
+        self.assertEqual(response.json()['score'], 0)
+        self.assertEqual(response.json()['rows'][0]['status'], 'negative')
