@@ -8,7 +8,7 @@ export default function AccountPanel({auth,onGuest}:{auth:AuthState|null;onGuest
  async function change(remove:boolean){
   if(remove&&!window.confirm('Excluir sua conta CareerMatch e todas as candidaturas e análises sincronizadas? Esta ação não exclui sua conta Google.'))return;
   setBusy(true);setError('');
-  try{const r=await fetch(remove?'/api/auth/account':'/api/auth/logout',{method:remove?'DELETE':'POST',headers:{'X-CareerMatch-Action':'1'}});
+  try{const r=await fetch(remove?'/api/auth/account':'/api/auth/logout',{method:remove?'DELETE':'POST',headers:{'X-CareerMatch-Action':'1','X-CareerMatch-Account':auth?.account?.id||''}});
    if(!r.ok)throw new Error('Não foi possível concluir. Atualize a página e tente novamente.');
    window.location.replace('/');
   }catch(e){setError(e instanceof Error?e.message:'Erro na conta.');setBusy(false)}

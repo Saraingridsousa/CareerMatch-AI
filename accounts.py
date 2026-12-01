@@ -108,6 +108,11 @@ def current_account(request, config):
         return dict(row) if row else None
 
 
+def account_guard(request, account):
+    if request.headers.get('x-careermatch-account') != account['id']:
+        raise HTTPException(409, 'Sua conta mudou. Atualize a página.')
+
+
 def revoke(request, config):
     token = request.cookies.get(SESSION_COOKIE, '')
     if token and len(token)<=200:
@@ -179,6 +184,9 @@ def logout(request: Request):
     if not config:
         raise HTTPException(503, 'Login indisponível.')
     mutation_guard(request, config)
+    account = current_account(request, config)
+    if account:
+        account_guard(request, account)
     revoke(request, config)
     response = JSONResponse({'ok':True})
     response.delete_cookie(SESSION_COOKIE, **cookie_options(config))
@@ -194,6 +202,7 @@ def delete_account(request: Request):
     account = current_account(request, config)
     if not account:
         raise HTTPException(401, 'Entre na sua conta.')
+    account_guard(request, account)
     with db_for(config).begin() as db:
         db.execute(text('DELETE FROM cm_sessions WHERE account_id=:id'), {'id':account['id']})
         db.execute(text('DELETE FROM cm_trackers WHERE account_id=:id'), {'id':account['id']})
@@ -240,6 +249,7 @@ def require_account(request):
     account = current_account(request, config)
     if not account:
         raise HTTPException(401, 'Sua sessão expirou. Entre novamente.')
+    account_guard(request, account)
     return config, account
 
 

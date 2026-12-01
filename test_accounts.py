@@ -36,7 +36,7 @@ class AccountTests(unittest.TestCase):
         second = self.login()
         self.assertEqual(first['id'], second['id'])
         self.assertEqual(self.client.post('/api/auth/logout').status_code, 403)
-        self.assertEqual(self.client.post('/api/auth/logout',headers={'Origin':'http://localhost','X-CareerMatch-Action':'1'}).status_code, 200)
+        self.assertEqual(self.client.post('/api/auth/logout',headers={'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':second['id']}).status_code, 200)
         self.assertIsNone(self.client.get('/api/auth/me').json()['account'])
 
     @patch('accounts.exchange')
@@ -47,8 +47,8 @@ class AccountTests(unittest.TestCase):
         exchange.assert_not_called()
 
     def test_delete(self):
-        self.login()
-        response = self.client.delete('/api/auth/account', headers={'Origin':'http://localhost','X-CareerMatch-Action':'1'})
+        account = self.login()
+        response = self.client.delete('/api/auth/account', headers={'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':account['id']})
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(self.client.get('/api/auth/me').json()['account'])
 
@@ -59,14 +59,14 @@ class AccountTests(unittest.TestCase):
 
 
     def test_tracker_isolation_and_conflict(self):
-        self.login()
-        headers = {'Origin':'http://localhost','X-CareerMatch-Action':'1'}
+        account = self.login()
+        headers = {'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':account['id']}
         item = {'id':'one','title':'Dados Jr.','company':'Empresa fictícia','stage':'saved',
                 'favorite':False,'createdAt':'2026-12-01','updatedAt':'2026-12-01'}
         payload = {'revision':0,'data':{'vacancies':[item],'history':[]}}
         self.assertEqual(self.client.put('/api/auth/tracker',json=payload,headers=headers).status_code, 200)
         self.assertEqual(self.client.put('/api/auth/tracker',json=payload,headers=headers).status_code, 409)
-        self.assertEqual(self.client.get('/api/auth/tracker').json()['data']['vacancies'][0]['id'], 'one')
+        self.assertEqual(self.client.get('/api/auth/tracker',headers=headers).json()['data']['vacancies'][0]['id'], 'one')
         other = TestClient(app, base_url='http://localhost')
         self.assertEqual(other.get('/api/auth/tracker').status_code, 401)
         start = other.get('/api/auth/google', follow_redirects=False)
@@ -74,6 +74,13 @@ class AccountTests(unittest.TestCase):
         with patch('accounts.exchange', return_value={'sub':'other','email':'other@example.com',
                         'email_verified':True,'nonce':params['nonce'][0]}):
             other.get('/api/auth/callback',params={'code':'fake','state':params['state'][0]},follow_redirects=False)
-        self.assertEqual(other.get('/api/auth/tracker').json()['data']['vacancies'], [])
+        self.assertEqual(other.get('/api/auth/tracker',headers=headers).status_code, 409)
+        other_id = other.get('/api/auth/me').json()['account']['id']
+        self.assertEqual(other.get('/api/auth/tracker',headers={'X-CareerMatch-Account':other_id}).json()['data']['vacancies'], [])
         self.assertEqual(self.client.delete('/api/auth/account',headers=headers).status_code, 200)
         self.assertEqual(self.client.get('/api/auth/tracker').status_code, 401)
+
+    def test_account_mismatch_cannot_delete(self):
+        account = self.login()
+        self.assertEqual(self.client.delete('/api/auth/account',headers={'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':'wrong'}).status_code, 409)
+        self.assertEqual(self.client.get('/api/auth/me').json()['account']['id'], account['id'])

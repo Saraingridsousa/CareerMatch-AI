@@ -1,0 +1,41 @@
+# Login Google e persistência de contas
+
+A autenticação é opcional. Sem configuração completa, a aplicação permite o modo visitante e o botão Google fica desativado. Para contas reais, use HTTPS e um banco persistente.
+
+## 1. Google Cloud
+
+Crie um projeto ou use um projeto próprio no [Google Cloud Console](https://console.cloud.google.com/auth/overview). Configure a tela de consentimento/branding e a audiência. Crie um cliente OAuth do tipo **Web application**. Cadastre exatamente a URI de redirecionamento:
+
+- Desenvolvimento: `http://localhost:8000/api/auth/callback`
+- Hospedagem: `https://SEU-DOMINIO/api/auth/callback` (substitua pelo domínio real)
+
+Durante testes, adicione as contas de teste autorizadas conforme a audiência configurada. Revise a política de privacidade e os requisitos do Google antes de tornar o app disponível a todos.
+
+## 2. Variáveis do servidor
+
+```dotenv
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+CAREERMATCH_AUTH_SECRET=
+CAREERMATCH_BASE_URL=http://localhost:8000
+CAREERMATCH_DATABASE_URL=sqlite:///./careermatch.sqlite3
+```
+
+Gere o segredo de sessão com `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Não comite segredos. O exemplo SQLite é apenas para desenvolvimento local. Configure as variáveis no ambiente ou use `uvicorn api:app --env-file .env` com as dependências de dotenv instaladas. Para testar o fluxo local, execute o build React e acesse a mesma origem do back-end em http://localhost:8000.
+
+## 3. Hospedagem
+
+No Render, configure a URL HTTPS exata e as credenciais nas variáveis de ambiente. Para persistência de contas entre reinícios, use PostgreSQL durável, por exemplo uma URL no formato `postgresql+psycopg://...` com TLS conforme o provedor. Não publique a URL de conexão. O Render gratuito possui disco efêmero; o banco SQLite do contêiner não é apropriado. O Blueprint padrão não cria banco nem habilita login. Nenhum recurso pago é provisionado automaticamente.
+
+## 4. Fluxo e privacidade
+
+- OpenID Connect: escopos openid, email, profile. Não solicitamos Gmail/Drive.
+- Código de autorização com state, nonce e PKCE; o servidor valida ID token com a biblioteca Google.
+- Conta identificada pelo sub do Google, não pelo e-mail. Sessões de sete dias, tokens opacos em cookies HttpOnly, Secure em HTTPS, armazenamento de hash, revogação no logout.
+- O tracker mantém registros separados por conta e usa revisão otimista para evitar sobrescrever alterações concorrentes.
+- A conta armazena identificador Google, nome, e-mail e os registros que o usuário salva. Não sincroniza currículo, descrição completa da vaga ou respostas de entrevista. Os dados do visitante ficam separados no navegador.
+- A exclusão de conta remove perfil, sessões e tracker. Não exclui a conta Google. Backups do provedor seguem sua política de retenção.
+
+## 5. Antes de lançar
+
+Valide login/cancelamento/logout/exclusão, sessão expirada, dois usuários e dois dispositivos com credenciais reais e PostgreSQL. Verifique logs do proxy (não registrar query de callback), limites de requisições, política de privacidade e backups. Os testes automatizados simulam o Google e usam SQLite temporário; não substituem a validação externa.

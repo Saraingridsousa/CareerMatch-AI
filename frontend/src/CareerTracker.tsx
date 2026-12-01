@@ -6,11 +6,12 @@ import {readRemoteTracker,changeRemoteTracker} from './remoteTracker';
 
 const labels:Record<Stage,string>={saved:'Salvas',applied:'Candidaturas',interview:'Entrevistas',offer:'Propostas',closed:'Encerradas'};
 type Current={score:number|null;required:number;optional:number;matched:number};
-export default function CareerTracker({current,authenticated=false}:{current:Current|null;authenticated?:boolean}){
+export default function CareerTracker({current,accountId}:{current:Current|null;accountId?:string}){
+ const authenticated=!!accountId;
  const [data,setData]=useState<TrackerData>(emptyTracker),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [title,setTitle]=useState(''),[company,setCompany]=useState(''),[snapshotTitle,setSnapshotTitle]=useState(''),[favorites,setFavorites]=useState(false),[drag,setDrag]=useState<string|null>(null);
- useEffect(()=>{let live=true;(authenticated?readRemoteTracker():readTracker()).then(v=>{if(live){setData(v);setReady(true)}}).catch(()=>{if(live)setError(authenticated?'Não foi possível acessar a conta. Atualize a página.':'Armazenamento local indisponível. Confira as permissões do navegador.')});return()=>{live=false}},[authenticated]);
- async function mutate(fn:(old:TrackerData)=>TrackerData){setBusy(true);setError('');try{setData(await (authenticated?changeRemoteTracker(fn):changeTracker(fn)));return true}catch(e){setError(e instanceof Error?e.message:'Não foi possível salvar os dados.');return false}finally{setBusy(false)}}
+ useEffect(()=>{let live=true;(accountId?readRemoteTracker(accountId):readTracker()).then(v=>{if(live){setData(v);setReady(true)}}).catch(()=>{if(live)setError(authenticated?'Não foi possível acessar a conta. Atualize a página.':'Armazenamento local indisponível. Confira as permissões do navegador.')});return()=>{live=false}},[accountId]);
+ async function mutate(fn:(old:TrackerData)=>TrackerData){setBusy(true);setError('');try{setData(await (accountId?changeRemoteTracker(accountId,fn):changeTracker(fn)));return true}catch(e){setError(e instanceof Error?e.message:'Não foi possível salvar os dados.');return false}finally{setBusy(false)}}
  async function add(e:React.FormEvent){e.preventDefault();if(!title.trim())return;const now=new Date().toISOString();const vacancy:Vacancy={id:newId(),title:title.trim(),company:company.trim(),stage:'saved',favorite:false,createdAt:now,updatedAt:now};if(await mutate(old=>{if(old.vacancies.length>=200)throw new Error('Limite de 200 vagas.');return {...old,vacancies:[...old.vacancies,vacancy]}})){setTitle('');setCompany('')}}
  function update(id:string,patch:Partial<Pick<Vacancy,'stage'|'favorite'>>){void mutate(old=>({...old,vacancies:old.vacancies.map(v=>v.id===id?{...v,...patch,updatedAt:new Date().toISOString()}:v)}))}
  async function saveSnapshot(){if(!current||!snapshotTitle.trim())return;const snapshot:Snapshot={...current,id:newId(),title:snapshotTitle.trim(),createdAt:new Date().toISOString()};if(await mutate(old=>{if(old.history.length>=200)throw new Error('Limite de 200 análises salvas.');return {...old,history:[snapshot,...old.history]}}))setSnapshotTitle('')}

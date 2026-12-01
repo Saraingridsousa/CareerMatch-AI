@@ -2,7 +2,7 @@
 
 > Seu próximo passo começa aqui.
 
-**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0, em português.
+**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.2), em português.
 
 [![CareerMatch CI](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
@@ -22,7 +22,8 @@ CareerMatch AI ajuda a interpretar requisitos de vagas, reconhecer evidências e
 - Revisão de currículo baseada em evidências, com identificação de títulos de seção e recomendações que preservam fatos.
 - Exemplo fictício e coach de carreira com plano local de quatro semanas e complemento Gemini opcional.
 - Simulador de entrevistas técnicas e comportamentais, com checklist local e feedback Gemini opcional.
-- Kanban de candidaturas, favoritas e histórico de resumos em IndexedDB.
+- Kanban de candidaturas, favoritas e histórico de resumos em IndexedDB para visitantes.
+- Login Google opcional com perfil e sincronização de registros em banco SQL; sem acesso à senha, Gmail ou Drive.
 
 ## Executar a interface Streamlit (alternativa)
 Python 3.10+.
@@ -38,7 +39,7 @@ streamlit run app.py
 Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. O coach envia somente nomes de competências do catálogo, status, pesos e horas de estudo, mediante consentimento. O simulador, mediante consentimento separado, envia a pergunta e a resposta escrita ao Gemini.
 
 ## Método e limites
-Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. O tracker usa IndexedDB no navegador para dados de candidaturas e resumos salvos explicitamente; currículos, descrições completas e respostas não são armazenados intencionalmente. A API limita corpos de requisição, evita eco de entradas em erros de validação, aplica cabeçalhos de segurança e limita chamadas Gemini por processo. O Docker executa como usuário não root. Para implantação pública, ainda são necessários HTTPS, limites de conexão e CPU/memória no proxy, isolamento do parser PDF, monitoramento sem conteúdo sensível e, para IA externa, autenticação e orçamento compartilhado entre réplicas.
+Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. O tracker usa IndexedDB no navegador para visitantes ou banco SQL por conta autenticada para dados de candidaturas e resumos salvos explicitamente; currículos, descrições completas e respostas não são armazenados intencionalmente. A API limita corpos de requisição, evita eco de entradas em erros de validação, aplica cabeçalhos de segurança e limita chamadas Gemini por processo. O Docker executa como usuário não root. Para implantação pública, ainda são necessários HTTPS, limites de conexão e CPU/memória no proxy, isolamento do parser PDF, monitoramento sem conteúdo sensível e, para IA externa, autenticação e orçamento compartilhado entre réplicas.
 
 ## Testes
 `python -m unittest -v`
@@ -46,9 +47,9 @@ Reconhecimento lexical com aliases, regras heurísticas de contexto e índice po
 Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos anotados em português e inglês. O relatório mede a correspondência de rótulos/pesos e pontuações esperadas. São casos de regressão, não uma estimativa de precisão no mundo real; a avaliação com currículos reais anonimizados e a calibração dos embeddings continuam no roadmap.
 
 ## Roadmap
-Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, sincronização autenticada opcional e preparação de publicação.
+Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, validação real de autenticação Google e preparação de publicação.
 
-## Interface React + FastAPI (v1.0.0-rc.1)
+## Interface React + FastAPI (v1.0.0-rc.2)
 
 Em dois terminais, na raiz do projeto:
 
@@ -67,7 +68,11 @@ Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface in
 
 ## Career Tracker
 
-Abra **Minhas candidaturas** para cadastrar vagas, favoritar e mover cartões entre etapas por arraste ou seletor. Salve explicitamente um resumo numérico da análise atual. IndexedDB mantém os registros no perfil do navegador, sem conta ou sincronização; não guarda textos de currículos, descrições nem respostas. Até 200 vagas e 200 resumos. Exporte JSON ou apague os registros pela interface. Não use títulos com informações sensíveis; dados locais não são criptografados pela aplicação.
+Abra **Minhas candidaturas** para cadastrar vagas, favoritar e mover cartões entre etapas por arraste ou seletor. Salve explicitamente um resumo numérico da análise atual. IndexedDB mantém os registros de visitantes no perfil do navegador. Com login Google configurado, os registros da conta são sincronizados em banco SQL; os dados do visitante não são migrados automaticamente; não guarda textos de currículos, descrições nem respostas. Até 200 vagas e 200 resumos. Exporte JSON ou apague os registros pela interface. Não use títulos com informações sensíveis; dados locais não são criptografados pela aplicação.
+
+## Conta Google (opcional)
+
+Acesse **Minha conta** para entrar com Google. Na primeira autenticação, o perfil é criado a partir da identidade verificada. Candidaturas e resumos da conta são sincronizados separadamente dos registros de visitante. Sair revoga a sessão; excluir conta remove o perfil, sessões e tracker sincronizado. A configuração fica desativada por padrão. Consulte [Configuração de autenticação e banco](docs/google-auth.md). Não use um arquivo SQLite no sistema efêmero do host gratuito para contas reais.
 
 ## Coach de carreira
 
@@ -101,7 +106,7 @@ O modelo é carregado apenas de arquivos locais, com código remoto desativado. 
 
 ## Publicação e operação
 
-A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro. A implantação pública não é executada pelo CI atual. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
+A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro, ou em banco SQL se o login Google estiver configurado. A implantação pública não é executada pelo CI atual. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
 
 O Blueprint ativa `CAREERMATCH_PUBLIC_DEMO=1`: PDF, embeddings e Gemini são bloqueados no servidor, independentemente das chaves configuradas. A interface orienta o uso de dados fictícios. Análise textual, revisão, comparação, plano local, entrevista local e tracker continuam disponíveis. Para testar localmente este modo, execute `docker run --rm -p 8000:8000 -e CAREERMATCH_PUBLIC_DEMO=1 careermatch`. O modo completo permanece disponível localmente sem essa variável.
 

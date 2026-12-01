@@ -6,6 +6,8 @@
 - [x] Documentação da arquitetura, limites e privacidade.
 - [x] Testes de regressão e configuração de testes Chromium.
 - [ ] Validar CI do candidato a release e screenshots gerados.
+- [x] Implementar autenticação Google opcional e tracker sincronizado.
+- [ ] Configurar credenciais OAuth e banco SQL persistente; validar Google real, revogação e sincronização em dois dispositivos.
 - [ ] Criar serviço Render e conferir plano, HTTPS e limites de recursos.
 - [ ] Testar URL pública com o exemplo fictício e conferir bloqueio dos endpoints restritos.
 - [ ] Inspecionar screenshots desktop/mobile e revisar acessibilidade.
