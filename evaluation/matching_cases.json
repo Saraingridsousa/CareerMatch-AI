@@ -1,0 +1,157 @@
+[
+  {
+    "id": "data-demo",
+    "cv": "Desenvolvedora júnior. Projetos com Python, Pandas, Excel, Git e automação de processos.",
+    "job": "Analista de Dados Jr.\nRequisitos: Python, SQL, Pandas, Excel.\nDiferencial: Power BI.",
+    "expected": {
+      "Python": [
+        "mentioned",
+        2
+      ],
+      "SQL": [
+        "missing",
+        2
+      ],
+      "Pandas": [
+        "mentioned",
+        2
+      ],
+      "Excel": [
+        "mentioned",
+        2
+      ],
+      "Power BI": [
+        "missing",
+        1
+      ]
+    },
+    "score": 67
+  },
+  {
+    "id": "learning",
+    "cv": "Estudando SQL\nProjetos em Python",
+    "job": "Requisitos:\nSQL\nPython",
+    "expected": {
+      "SQL": [
+        "learning",
+        2
+      ],
+      "Python": [
+        "mentioned",
+        2
+      ]
+    },
+    "score": 50
+  },
+  {
+    "id": "negative",
+    "cv": "Não tenho experiência com Docker.",
+    "job": "Docker",
+    "expected": {
+      "Docker": [
+        "negative",
+        2
+      ]
+    },
+    "score": 0
+  },
+  {
+    "id": "conflict",
+    "cv": "Experiência em React\nSem experiência com React",
+    "job": "React",
+    "expected": {
+      "React": [
+        "review",
+        2
+      ]
+    },
+    "score": 0
+  },
+  {
+    "id": "english",
+    "cv": "Built REST APIs using FastAPI.\nCurrently learning AWS",
+    "job": "Requirements:\nFastAPI\nPreferred:\nAWS",
+    "expected": {
+      "FastAPI": [
+        "mentioned",
+        2
+      ],
+      "AWS": [
+        "learning",
+        1
+      ]
+    },
+    "score": 67
+  },
+  {
+    "id": "aliases",
+    "cv": "Experiência com PostgreSQL e PowerBI",
+    "job": "SQL\nPower BI",
+    "expected": {
+      "SQL": [
+        "mentioned",
+        2
+      ],
+      "Power BI": [
+        "mentioned",
+        2
+      ]
+    },
+    "score": 100
+  },
+  {
+    "id": "boundary",
+    "cv": "JavaScript",
+    "job": "Java",
+    "expected": {
+      "Java": [
+        "missing",
+        2
+      ]
+    },
+    "score": 0
+  },
+  {
+    "id": "no-catalog",
+    "cv": "Experiência em gestão de equipes",
+    "job": "Liderança de equipes",
+    "expected": {},
+    "score": null
+  },
+  {
+    "id": "contrast",
+    "cv": "Sem experiência com SQL, mas desenvolvi projetos Python",
+    "job": "Python\nSQL",
+    "expected": {
+      "Python": [
+        "mentioned",
+        2
+      ],
+      "SQL": [
+        "negative",
+        2
+      ]
+    },
+    "score": 50
+  },
+  {
+    "id": "optional-list",
+    "cv": "Excel",
+    "job": "Requisitos:\nPython\nDiferenciais:\nExcel\nPower BI",
+    "expected": {
+      "Python": [
+        "missing",
+        2
+      ],
+      "Excel": [
+        "mentioned",
+        1
+      ],
+      "Power BI": [
+        "missing",
+        1
+      ]
+    },
+    "score": 25
+  }
+]

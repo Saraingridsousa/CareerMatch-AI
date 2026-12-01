@@ -30,6 +30,8 @@ Reconhecimento lexical com aliases, regras heurísticas de contexto e índice po
 ## Testes
 `python -m unittest -v`
 
+Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos anotados em português e inglês. O relatório mede a correspondência de rótulos/pesos e pontuações esperadas. São casos de regressão, não uma estimativa de precisão no mundo real; a avaliação com currículos reais anonimizados e a calibração dos embeddings continuam no roadmap.
+
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; otimizador de currículo; entrevistas e acompanhamento de candidaturas.
 
