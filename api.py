@@ -1,7 +1,9 @@
 from io import BytesIO
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.exceptions import RequestValidationError
+from security import SafetyMiddleware, provider_budget
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
@@ -15,6 +17,21 @@ from semantic import analyze_semantic, SemanticUnavailable
 import os, json
 
 app = FastAPI(title="CareerMatch AI")
+app.add_middleware(SafetyMiddleware)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    # Pydantic's default response can echo raw CVs and answers.
+    return JSONResponse(status_code=422, content={"detail": "Dados inválidos. Confira os campos e limites."})
+
+
+def check_ai_budget(use_ai):
+    if use_ai and configured() and not provider_budget.allow():
+        raise HTTPException(429, "Limite temporário de IA atingido. Use o modo local.")
+
+
+
 class AnalysisInput(BaseModel):
     cv: str = Field(min_length=1,max_length=30000)
     job: str = Field(min_length=1,max_length=30000)
@@ -53,6 +70,7 @@ def coach(data: CoachInput):
         raise HTTPException(422, "Preencha os dois campos.")
     if data.use_ai and not data.consent:
         raise HTTPException(422, "Autorize o envio de competências ao Gemini.")
+    check_ai_budget(data.use_ai)
     return build_plan(data.cv, data.job, data.hours, data.use_ai)
 
 
@@ -77,6 +95,7 @@ def interview_feedback(data: InterviewFeedbackInput):
         raise HTTPException(422, "Preencha sua resposta.")
     if data.use_ai and not data.consent:
         raise HTTPException(422, "Autorize o envio da resposta ao Gemini.")
+    check_ai_budget(data.use_ai)
     try:
         return feedback(data.kind, data.skill, data.answer, data.use_ai)
     except ValueError as exc:
@@ -118,6 +137,7 @@ async def pdf(file: UploadFile = File(...)):
         if len(raw)>5_000_000: raise HTTPException(413,"Limite de 5 MB.")
         if not raw.startswith(b"%PDF-"): raise HTTPException(422,"PDF inválido.")
         reader=PdfReader(BytesIO(raw))
+        if reader.is_encrypted: raise HTTPException(422,"PDF protegido por senha não suportado.")
         if len(reader.pages)>30: raise HTTPException(422,"Limite de 30 páginas.")
         text="\n".join(p.extract_text() or "" for p in reader.pages).strip()
         if not text: raise HTTPException(422,"PDF sem texto extraível. Cole o texto manualmente.")

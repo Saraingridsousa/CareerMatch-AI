@@ -6,7 +6,9 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
-COPY api.py engine.py semantic.py optimizer.py analytics.py ai_service.py coach.py interview.py ./
+COPY api.py engine.py semantic.py optimizer.py analytics.py ai_service.py coach.py interview.py security.py ./
 COPY --from=frontend /build/dist ./frontend/dist
+RUN groupadd --system appuser && useradd --system --gid appuser --no-create-home appuser
+USER appuser
 EXPOSE 8000
 CMD ["sh","-c","uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000}"]
