@@ -18,6 +18,8 @@ import os, json
 
 app = FastAPI(title="CareerMatch AI")
 app.add_middleware(SafetyMiddleware)
+from accounts import router as accounts_router
+app.include_router(accounts_router)
 
 
 @app.exception_handler(RequestValidationError)
