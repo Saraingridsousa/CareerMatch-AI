@@ -1,0 +1,19 @@
+import React,{useState} from 'react';
+import {UserRound,ShieldCheck,LogOut,Trash2} from 'lucide-react';
+
+export type Account={id:string;name:string;email:string};
+export type AuthState={configured:boolean;account:Account|null};
+export default function AccountPanel({auth,onGuest}:{auth:AuthState|null;onGuest:()=>void}){
+ const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function change(remove:boolean){
+  if(remove&&!window.confirm('Excluir sua conta CareerMatch e todas as candidaturas e análises sincronizadas? Esta ação não exclui sua conta Google.'))return;
+  setBusy(true);setError('');
+  try{const r=await fetch(remove?'/api/auth/account':'/api/auth/logout',{method:remove?'DELETE':'POST',headers:{'X-CareerMatch-Action':'1'}});
+   if(!r.ok)throw new Error('Não foi possível concluir. Atualize a página e tente novamente.');
+   window.location.replace('/');
+  }catch(e){setError(e instanceof Error?e.message:'Erro na conta.');setBusy(false)}
+ }
+ return <section className="account-page"><div className="kicker">08 / MY ACCOUNT</div><h1>Sua conta CareerMatch.</h1><p>Entre para sincronizar candidaturas e resumos de análises. Continue como visitante se preferir.</p>
+ <div className="panel account-panel"><span className="featureicon"><UserRound/></span>{auth?.account?<><h2>{auth.account.name}</h2><p>{auth.account.email}</p><p>Seu perfil é vinculado à identidade verificada do Google. Os registros sincronizados ficam associados à sua conta CareerMatch.</p><div className="actions"><button className="secondary" disabled={busy} onClick={()=>change(false)}><LogOut size={17}/> Sair da conta</button><button className="secondary" disabled={busy} onClick={()=>change(true)}><Trash2 size={17}/> Excluir conta CareerMatch</button></div></>:<><h2>Entre ou crie sua conta</h2><p>No primeiro acesso, criamos seu perfil usando apenas o identificador Google, nome e e-mail verificado. Não acessamos Gmail, Drive ou sua senha.</p><div className="actions"><button className="google-login" disabled={!auth?.configured||busy} onClick={()=>window.location.assign('/api/auth/google')}><span className="google-mark" aria-hidden="true">G</span> Continuar com Google</button><button className="secondary" onClick={onGuest}>Continuar como visitante</button></div>{auth?.configured===false&&<p className="muted">Login Google ainda não configurado neste ambiente.</p>}{auth===null&&<p className="muted">Não foi possível confirmar a disponibilidade do login.</p>}</>}
+ {error&&<p className="error" role="alert">{error}</p>}</div><div className="note"><ShieldCheck size={20}/> Currículos, descrições completas e respostas de entrevistas não são sincronizados. Os dados de visitante permanecem separados no navegador.</div></section>
+}
