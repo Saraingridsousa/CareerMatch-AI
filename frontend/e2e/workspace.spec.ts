@@ -49,3 +49,15 @@ test('mobile navigation and interview practice',async({page})=>{
  await page.getByRole('button',{name:'Próxima'}).click();
  await expect(page.getByText('PERGUNTA 2 DE 6')).toBeVisible();
 });
+
+test('portfolio screenshots for desktop and mobile',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto('/');
+ await page.screenshot({path:'test-results/portfolio-home.png',fullPage:true});
+ await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
+ await expect(page.getByText('67%',{exact:true})).toBeVisible();
+ await page.screenshot({path:'test-results/portfolio-match.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:'test-results/portfolio-mobile.png',fullPage:true});
+});

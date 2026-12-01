@@ -158,3 +158,6 @@ if dist.exists():
     app.mount("/assets",StaticFiles(directory=dist/"assets"),name="assets")
     @app.get("/")
     def home(): return FileResponse(dist/"index.html")
+
+    @app.get("/favicon.svg", include_in_schema=False)
+    def favicon(): return FileResponse(dist/"favicon.svg", media_type="image/svg+xml")

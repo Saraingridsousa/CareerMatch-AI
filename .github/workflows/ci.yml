@@ -29,3 +29,10 @@ jobs:
       - run: pip install -r ../requirements-api.txt
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-screenshots
+          path: frontend/test-results/portfolio-*.png
+          if-no-files-found: warn

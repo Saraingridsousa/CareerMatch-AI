@@ -2,7 +2,17 @@
 
 > Seu próximo passo começa aqui.
 
-Candidate-first career development assistant. MVP em português.
+**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0, em português.
+
+[![CareerMatch CI](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
+
+## Visão do produto
+
+CareerMatch AI ajuda a interpretar requisitos de vagas, reconhecer evidências em currículos e planejar o desenvolvimento de competências. O projeto combina Python, processamento de linguagem natural, FastAPI, React e TypeScript; os modelos de IA são opcionais.
+
+**Demonstração:** preparada para hospedagem, ainda sem URL pública confirmada. Use o botão *Explorar demonstração* para carregar o currículo e a vaga fictícios. O fluxo de exemplo produz índice ponderado de 67%, que não é uma probabilidade de contratação.
+
+[Arquitetura e endpoints](docs/architecture.md) · [Checklist de release](docs/release-checklist.md) · [Histórico de CI e screenshots](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
 ## Funcionalidades
 - Importação de currículo PDF digital ou texto.
@@ -96,4 +106,4 @@ A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plat
 O Blueprint ativa `CAREERMATCH_PUBLIC_DEMO=1`: PDF, embeddings e Gemini são bloqueados no servidor, independentemente das chaves configuradas. A interface orienta o uso de dados fictícios. Análise textual, revisão, comparação, plano local, entrevista local e tracker continuam disponíveis. Para testar localmente este modo, execute `docker run --rm -p 8000:8000 -e CAREERMATCH_PUBLIC_DEMO=1 careermatch`. O modo completo permanece disponível localmente sem essa variável.
 
 ## CI
-GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegador Chromium via Playwright. Para rodar os testes de navegador, instale as dependências Python, execute `npm install`, `npm run build` e `npx playwright install chromium` em `frontend`, depois `npm run test:e2e`. O Playwright inicia a API local com o build React. Para executar testes API localmente, instale também httpx.
+GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegador Chromium via Playwright. As capturas de tela desktop e mobile do exemplo fictício são exportadas como artefato `portfolio-screenshots` nas execuções do workflow. Para rodar os testes de navegador, instale as dependências Python, execute `npm install`, `npm run build` e `npx playwright install chromium` em `frontend`, depois `npm run test:e2e`. O Playwright inicia a API local com o build React. Para executar testes API localmente, instale também httpx.
