@@ -8,6 +8,8 @@ from pypdf import PdfReader
 from engine import analyze
 from optimizer import review_resume
 from analytics import compare_opportunities
+from coach import build_plan
+from ai_service import configured
 from semantic import analyze_semantic, SemanticUnavailable
 import os, json
 
@@ -31,6 +33,26 @@ def compare(data: ComparisonInput):
     if not data.cv.strip() or any(not j.title.strip() or not j.description.strip() for j in data.jobs):
         raise HTTPException(422, "Preencha o currículo, os títulos e as descrições.")
     return compare_opportunities(data.cv, [j.model_dump() for j in data.jobs])
+
+
+class CoachInput(AnalysisInput):
+    hours: int = Field(default=5, ge=1, le=20)
+    use_ai: bool = False
+    consent: bool = False
+
+
+@app.get("/api/ai/status")
+def ai_status():
+    return {"configured": configured()}
+
+
+@app.post("/api/coach")
+def coach(data: CoachInput):
+    if not data.cv.strip() or not data.job.strip():
+        raise HTTPException(422, "Preencha os dois campos.")
+    if data.use_ai and not data.consent:
+        raise HTTPException(422, "Autorize o envio de competências ao Gemini.")
+    return build_plan(data.cv, data.job, data.hours, data.use_ai)
 
 
 @app.get("/api/health")
