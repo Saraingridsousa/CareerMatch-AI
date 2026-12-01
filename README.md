@@ -11,6 +11,7 @@ Candidate-first career development assistant. MVP em português.
 - Índice ponderado, exportação JSON e comparação de até três oportunidades por categoria.
 - Revisão de currículo baseada em evidências, com identificação de títulos de seção e recomendações que preservam fatos.
 - Exemplo fictício e coach de carreira com plano local de quatro semanas e complemento Gemini opcional.
+- Simulador de entrevistas técnicas e comportamentais, com checklist local e feedback Gemini opcional.
 
 ## Executar a interface Streamlit (alternativa)
 Python 3.10+.

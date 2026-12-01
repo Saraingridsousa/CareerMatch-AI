@@ -9,6 +9,7 @@ from engine import analyze
 from optimizer import review_resume
 from analytics import compare_opportunities
 from coach import build_plan
+from interview import questions, feedback
 from ai_service import configured
 from semantic import analyze_semantic, SemanticUnavailable
 import os, json
@@ -53,6 +54,33 @@ def coach(data: CoachInput):
     if data.use_ai and not data.consent:
         raise HTTPException(422, "Autorize o envio de competências ao Gemini.")
     return build_plan(data.cv, data.job, data.hours, data.use_ai)
+
+
+class InterviewFeedbackInput(BaseModel):
+    kind: str = Field(max_length=20)
+    skill: str | None = Field(default=None, max_length=100)
+    answer: str = Field(min_length=1, max_length=4000)
+    use_ai: bool = False
+    consent: bool = False
+
+
+@app.post("/api/interview")
+def interview_questions(data: AnalysisInput):
+    if not data.cv.strip() or not data.job.strip():
+        raise HTTPException(422, "Preencha os dois campos.")
+    return questions(data.cv, data.job)
+
+
+@app.post("/api/interview/feedback")
+def interview_feedback(data: InterviewFeedbackInput):
+    if not data.answer.strip():
+        raise HTTPException(422, "Preencha sua resposta.")
+    if data.use_ai and not data.consent:
+        raise HTTPException(422, "Autorize o envio da resposta ao Gemini.")
+    try:
+        return feedback(data.kind, data.skill, data.answer, data.use_ai)
+    except ValueError as exc:
+        raise HTTPException(422, "Pergunta inválida.") from exc
 
 
 @app.get("/api/health")
