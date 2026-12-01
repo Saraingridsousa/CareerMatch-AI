@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
-from security import SafetyMiddleware, provider_budget
+from security import SafetyMiddleware, provider_budget, public_demo
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
@@ -27,6 +27,8 @@ async def validation_error(request, exc):
 
 
 def check_ai_budget(use_ai):
+    if use_ai and public_demo():
+        raise HTTPException(403, 'IA externa desativada na demonstração pública.')
     if use_ai and configured() and not provider_budget.allow():
         raise HTTPException(429, "Limite temporário de IA atingido. Use o modo local.")
 
@@ -61,7 +63,7 @@ class CoachInput(AnalysisInput):
 
 @app.get("/api/ai/status")
 def ai_status():
-    return {"configured": configured()}
+    return {"configured": not public_demo() and configured()}
 
 
 @app.post("/api/coach")
@@ -100,6 +102,11 @@ def interview_feedback(data: InterviewFeedbackInput):
         return feedback(data.kind, data.skill, data.answer, data.use_ai)
     except ValueError as exc:
         raise HTTPException(422, "Pergunta inválida.") from exc
+
+
+@app.get("/api/config")
+def app_config():
+    return {"public_demo": public_demo()}
 
 
 @app.get("/api/health")

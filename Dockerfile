@@ -11,4 +11,4 @@ COPY --from=frontend /build/dist ./frontend/dist
 RUN groupadd --system appuser && useradd --system --gid appuser --no-create-home appuser
 USER appuser
 EXPOSE 8000
-CMD ["sh","-c","uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh","-c","uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000} --limit-concurrency 12 --timeout-keep-alive 5"]

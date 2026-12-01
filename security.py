@@ -7,6 +7,10 @@ from collections import deque
 
 from starlette.responses import JSONResponse
 
+def public_demo():
+    return os.getenv('CAREERMATCH_PUBLIC_DEMO', '').strip().lower() in ('1', 'true', 'yes')
+
+
 MAX_BODY = 6_000_000
 JSON_LIMIT = 1_000_000
 
@@ -39,6 +43,9 @@ class SafetyMiddleware:
                                     b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"))
                 message = {**message, 'headers': headers}
             await send(message)
+
+        if public_demo() and path in ('/api/pdf', '/api/semantic'):
+            return await JSONResponse({'detail': 'Recurso indisponível na demonstração pública. Use a versão local.'}, status_code=403)(scope, receive, protected_send)
 
         if is_api and scope.get('method') in ('POST', 'PUT', 'PATCH'):
             limit = MAX_BODY if path == '/api/pdf' else JSON_LIMIT
