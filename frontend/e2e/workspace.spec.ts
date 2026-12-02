@@ -216,3 +216,58 @@ test('analysis filters preserve the score and guide the user',async({page})=>{
  await page.getByRole('textbox',{name:'Buscar competência'}).fill('inexistente');
  await expect(page.getByText('Nenhuma competência corresponde ao filtro.')).toBeVisible();
 });
+
+test('register application from match and persist without duplicate on repeat',async({page})=>{
+ await page.route('**/api/auth/me',r=>r.fulfill({json:{configured:false,account:null}}));
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
+ await expect(page.getByText('67%',{exact:true})).toBeVisible();
+ async function register(){
+  await page.getByRole('button',{name:'Já me candidatei'}).click();
+  await page.getByLabel('Cargo da vaga').fill('Analista de Dados Jr.');
+  await page.getByLabel('Empresa (opcional)').fill('Empresa fictícia');
+  await page.getByRole('button',{name:'Registrar e abrir candidaturas'}).click();
+  await expect(page.getByText('Candidatura registrada!',{exact:false})).toBeVisible();
+  const card=page.locator('.tracker-card').filter({hasText:'Analista de Dados Jr.'});
+  await expect(card).toHaveCount(1);
+  await expect(card.getByLabel('Etapa')).toHaveValue('applied');
+  await expect(card.getByText('67% de cobertura')).toBeVisible();
+ }
+ await register();
+ await page.locator('.sidebar').getByRole('button',{name:'Analisar oportunidade'}).click();
+ await register();
+ await page.reload();
+ await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
+ await expect(page.locator('.tracker-card')).toHaveCount(1);
+ await expect(page.locator('.tracker-history .panel')).toHaveCount(1);
+});
+
+test('application is written to account tracker with the analysis in one update',async({page})=>{
+ const account={id:'apply-test',name:'Pessoa fictícia',email:'test@example.com'};
+ let data={vacancies:[] as any[],history:[] as any[]},revision=0,writes=0;
+ await page.route('**/api/auth/me',r=>r.fulfill({json:{configured:true,account}}));
+ await page.route('**/api/auth/library*',r=>r.fulfill({json:{records:[]}}));
+ await page.route('**/api/auth/tracker',async r=>{
+  expect(r.request().headers()['x-careermatch-account']).toBe(account.id);
+  if(r.request().method()==='PUT'){
+   const body=r.request().postDataJSON();
+   expect(body.revision).toBe(revision);
+   data=body.data;revision++;writes++;
+  }
+  await r.fulfill({json:{revision,data}});
+ });
+ await page.goto('/');
+ await page.locator('.sidebar').getByRole('button',{name:'Analisar oportunidade'}).click();
+ await page.getByRole('button',{name:'Usar exemplo'}).click();
+ await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
+ await page.getByRole('button',{name:'Já me candidatei'}).click();
+ await page.getByLabel('Cargo da vaga').fill('Estágio em Dados');
+ await page.getByRole('button',{name:'Registrar e abrir candidaturas'}).click();
+ await expect(page.getByText('Candidatura registrada!',{exact:false})).toBeVisible();
+ expect(writes).toBe(1);
+ expect(data.vacancies[0].stage).toBe('applied');
+ expect(data.history[0].score).toBe(67);
+ expect(data.history[0].id).toBe(data.vacancies[0].id);
+ expect(JSON.stringify(data)).not.toContain('Desenvolvedora júnior');
+});

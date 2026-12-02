@@ -57,3 +57,24 @@ export function parseTracker(raw:string):TrackerData{
  for(const items of [vacancies,history])if(new Set(items.map(x=>x.id)).size!==items.length)throw Error('O backup possui registros duplicados.');
  return {vacancies,history}
 }
+
+export type AnalysisSummary=Pick<Snapshot,'score'|'required'|'optional'|'matched'>;
+// Store the vacancy and its summary together in a single tracker transaction.
+// A shared ID links the summary to the vacancy without a database migration.
+export function registerApplication(old:TrackerData,title:string,company:string,summary:AnalysisSummary,id:string,now:string):TrackerData{
+ const clean=(s:string)=>s.trim().replace(/\s+/g,' ').normalize('NFC');
+ const match=(s:string)=>clean(s).toLocaleLowerCase('pt-BR');
+ title=clean(title);company=clean(company);
+ if(!title||title.length>100||company.length>100)throw Error('Confira o cargo e a empresa.');
+ const matches=old.vacancies.filter(v=>v.id===id||(match(v.title)===match(title)&&match(v.company)===match(company)));
+ if(matches.length>1)throw Error('Há mais de uma vaga com esse cargo e empresa. Organize os registros em Minhas candidaturas.');
+ const existing=matches[0];
+ if(existing&&existing.stage!=='saved'&&existing.stage!=='applied'&&existing.id!==id)throw Error('Essa vaga já está em outra etapa do Kanban. Confira Minhas candidaturas para não duplicar o registro.');
+ const vacancyId=existing?.id??id;
+ const hasSummary=old.history.some(s=>s.id===vacancyId);
+ if(!existing&&old.vacancies.length>=200)throw Error('Limite de 200 vagas.');
+ if(!hasSummary&&old.history.length>=200)throw Error('Limite de 200 análises salvas.');
+ const vacancy:Vacancy=existing?{...existing,stage:existing.stage==='saved'?'applied':existing.stage,updatedAt:now}:{id:vacancyId,title,company,stage:'applied',favorite:false,createdAt:now,updatedAt:now};
+ const snapshot:Snapshot={...summary,id:vacancyId,title,createdAt:now};
+ return {vacancies:existing?old.vacancies.map(v=>v.id===vacancyId?vacancy:v):[...old.vacancies,vacancy],history:hasSummary?old.history:[snapshot,...old.history]};
+}
