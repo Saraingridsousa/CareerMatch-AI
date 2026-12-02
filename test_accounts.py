@@ -130,7 +130,7 @@ class AccountTests(unittest.TestCase):
         params=parse_qs(urlparse(start.headers['location']).query)
         with patch('accounts.exchange',return_value={'sub':'unapproved','email':'other@example.com','email_verified':True,'nonce':params['nonce'][0]}):
             response=self.client.get('/api/auth/callback',params={'code':'fake','state':params['state'][0]},follow_redirects=False)
-        self.assertIn('login=failed',response.headers['location'])
+        self.assertIn('login=restricted',response.headers['location'])
         with patch.dict('os.environ',{'CAREERMATCH_PILOT_EMAILS':'another@example.com'}):
             self.assertIsNone(self.client.get('/api/auth/me').json()['account'])
             self.assertEqual(self.client.get('/api/auth/tracker',headers={'X-CareerMatch-Account':account['id']}).status_code,401)

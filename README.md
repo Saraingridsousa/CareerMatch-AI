@@ -132,3 +132,7 @@ A página inicial inclui **Explorar dashboard**, uma prévia explicitamente fict
 ### Conferir a versão publicada
 
 Após o próximo deploy, consulte [API version](https://careermatch-ai-1osl.onrender.com/api/version) para identificar a versão em execução. O workflow manual **Smoke test public demo** aceita a versão esperada e testa saúde, análise, comparação, revisão, plano e entrevista local, além dos bloqueios de recursos. Execute somente após a atualização Live. Não habilite login no serviço de demonstração antes de ajustar o teste de exportação (espera 503 com contas desabilitadas).
+
+### Estado do piloto hospedado
+
+Google OAuth e Neon PostgreSQL estão integrados; o primeiro acesso real foi confirmado. O piloto é restrito à lista de e-mails autorizados. A integração Gemini opcional está preparada para complementar planos com dados estruturados de competências, condicionada a chave configurada, autorização, quotas e consentimento. Na demonstração, entrevistas, reescrita, PDF e embeddings permanecem locais/indisponíveis para IA externa. Use dados fictícios.

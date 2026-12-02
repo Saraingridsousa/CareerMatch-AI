@@ -20,7 +20,11 @@
 - [x] Configurar URL do Neon no ambiente privado do Render.
 - [x] Confirmar conexão real pelo log do startup check: OK (Render → Neon).
 - [x] Validar CI do commit de verificação de conexão.
-- [ ] Configurar credenciais OAuth; validar Google real, revogação e sincronização em dois dispositivos.
+- [x] Configurar credenciais OAuth; confirmar primeiro login real e registro de sessão no Neon.
+- [ ] Validar logout, sincronização entre dois dispositivos e recuperação de registros reais de teste.
+- [x] Implementar mensagem específica para conta não autorizada no piloto.
+- [x] Preparar Gemini restrito ao coach do piloto com quotas visíveis e consentimento.
+- [ ] Configurar chave Gemini Free e testar resposta com dados fictícios.
 - [x] Criar serviço Render Free e confirmar status Live da rc.6: https://careermatch-ai-1osl.onrender.com/.
 - [x] Confirmar deploy Live da rc.7 no Render Free.
 - [x] Confirmar status Live da rc.8 no Render Free.

@@ -132,8 +132,12 @@ def cookie_options(config):
             'samesite': 'lax', 'path': '/'}
 
 
-def redirect_home(config, error=False):
-    response = RedirectResponse(config['CAREERMATCH_BASE_URL'] + ('/?login=failed' if error else '/'), status_code=303)
+class PilotDenied(ValueError):
+    pass
+
+
+def redirect_home(config, error=False, reason='failed'):
+    response = RedirectResponse(config['CAREERMATCH_BASE_URL'] + ('/?login='+reason if error else '/'), status_code=303)
     response.delete_cookie(STATE_COOKIE, **cookie_options(config))
     return response
 
@@ -144,7 +148,7 @@ def authenticate(config, claims, previous_token=''):
     if not isinstance(sub, str) or not sub or len(sub) > 255 or not isinstance(email, str) or not email or len(email)>320 or claims.get('email_verified') is not True:
         raise ValueError('Invalid identity')
     if config['ACCOUNT_MODE'] == 'pilot' and email.strip().casefold() not in config['PILOT_EMAILS']:
-        raise ValueError('Identity not allowed in pilot')
+        raise PilotDenied('Identity not allowed in pilot')
     name = str(claims.get('name') or 'Usuário')[:200]
     token = secrets.token_urlsafe(48)
     now = int(time.time())
@@ -245,6 +249,8 @@ def callback(request: Request, code: str = '', state: str = '', error: str = '')
         if not hmac.compare_digest(str(claims.get('nonce','')), saved['nonce']):
             raise ValueError('Invalid nonce')
         token = authenticate(config, claims, request.cookies.get(SESSION_COOKIE,''))
+    except PilotDenied:
+        return redirect_home(config, error=True, reason='restricted')
     except Exception:
         return redirect_home(config, error=True)
     response = redirect_home(config)

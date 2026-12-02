@@ -20,3 +20,5 @@ Contas HTTPS ficam desabilitadas por padrão. Um piloto opcional exige lista de 
 A exportação da conta reúne perfil, candidaturas, biblioteca e contagens de tentativas de IA em JSON. Não inclui credenciais, hashes de sessão nem identificadores internos do Google. No modo demonstração exclui textos de currículos armazenados. O arquivo pode conter dados pessoais e não é criptografado; não é um formato de importação automática da conta inteira.
 
 Contas hospedadas exigem PostgreSQL e TLS explícito; prefira verificação completa do certificado do banco. O pool limita conexões e SQLAlchemy oculta parâmetros de consulta em erros. Isso não constitui criptografia de conteúdo em repouso nem comprovação de conformidade.
+
+No piloto gratuito do Gemini, somente o complemento do coach pode ser habilitado para contas autorizadas. A revisão de entrevistas e a reescrita externas permanecem bloqueadas na demonstração. O plano gratuito do Google pode utilizar entradas e saídas para aprimorar produtos; utilizar apenas dados fictícios. Nenhum texto de currículo, vaga ou resposta de entrevista é enviado pelo coach.
