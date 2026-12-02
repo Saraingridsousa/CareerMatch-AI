@@ -39,7 +39,7 @@ class QuotaTests(AccountTests):
     @patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'1','CAREERMATCH_ACCOUNT_MODE':'pilot','CAREERMATCH_PILOT_EMAILS':'test@example.com','CAREERMATCH_PILOT_AI':'1','CAREERMATCH_AI_ACCOUNT_DAILY':'2','CAREERMATCH_AI_GLOBAL_DAILY':'3'})
     @patch('api.configured',return_value=True)
     @patch('api.provider_budget.allow',return_value=True)
-    @patch('coach.generate',return_value='Atividades fictícias de SQL.')
+    @patch('coach.generate',return_value='{"weeks":[' + ','.join('{"week":%d,"tasks":["Estudo","Prática","Revisão"],"deliverable":"Entrega de teste"}'%i for i in range(1,5)) + ']}')
     def test_pilot_ai_only_sends_structured_coach_data(self,generate,allow,configured):
         data={'cv':'Python PRIVATE_RESUME','job':'SQL PRIVATE_JOB','use_ai':True,'consent':True}
         self.assertFalse(self.client.get('/api/ai/status').json()['configured'])

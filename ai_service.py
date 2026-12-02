@@ -10,7 +10,7 @@ def configured():
     return bool(os.getenv('GEMINI_API_KEY', '').strip() and os.getenv('GEMINI_MODEL', '').strip())
 
 
-def generate(prompt):
+def generate(prompt, *, json_output=False):
     if not configured():
         raise AIUnavailable('Gemini não configurado no servidor.')
     try:
@@ -21,7 +21,8 @@ def generate(prompt):
             result = client.models.generate_content(
                 model=os.environ['GEMINI_MODEL'].strip(),
                 contents=prompt,
-                config=types.GenerateContentConfig(max_output_tokens=1600))
+                config=types.GenerateContentConfig(max_output_tokens=2200 if json_output else 1600,
+                    **({'response_mime_type':'application/json'} if json_output else {})))
             text = (result.text or '').strip()
         if not text:
             raise AIUnavailable('O serviço não retornou conteúdo.')

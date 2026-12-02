@@ -1,0 +1,15 @@
+export const careerPractice:Record<string,string>={
+ 'Power BI':'Revise Power Query e DAX; construa um dashboard com indicadores e filtros.',
+ 'Comunicação':'Prepare uma apresentação curta de resultados: contexto, ação, impacto e próximo passo.',
+ 'Testes':'Pratique testes automatizados com pytest ou uma ferramenta da sua stack; registre cenários de erro.',
+ 'Inglês':'Leia documentação técnica e pratique explicar um projeto em inglês.',
+ 'Linux':'Pratique comandos de terminal, permissões, pipes e busca de arquivos.',
+ 'SQL':'Resolva consultas com JOIN, filtros e agregações em uma base fictícia.',
+ 'Python':'Construa um script com funções, validação e testes.',
+ 'ETL':'Desenvolva um pequeno pipeline com extração, transformação e carga.',
+ 'Estatística':'Explore uma amostra com medidas descritivas e explique os resultados.',
+ 'Power Query':'Importe, limpe e combine dados de duas fontes fictícias.',
+ 'Automação':'Mapeie uma rotina repetitiva e automatize uma etapa em ambiente de teste.',
+ 'Git':'Versione um exercício com branches, commits e revisão.',
+ 'Docker':'Crie uma imagem para um projeto pequeno e documente a execução.',
+};

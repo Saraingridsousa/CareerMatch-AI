@@ -14,12 +14,16 @@ class CoachTests(unittest.TestCase):
         self.assertTrue(all(w['hours'] == 3 for w in plan['weeks']))
         self.assertEqual(plan['mode'], 'local')
 
-    @patch('coach.generate', return_value='Plano de estudo')
+    @patch('coach.generate', return_value='{"weeks":[' + ','.join('{"week":%d,"tasks":["Estudo","Prática","Revisão"],"deliverable":"Entrega de teste"}'%i for i in range(1,5)) + ']}')
     def test_ai_receives_only_catalog_data(self, generate):
         result = build_plan('Python\nEMAIL_PRIVADO', 'SQL\nVAGA_PRIVADA', 5, True)
         self.assertEqual(result['mode'], 'gemini')
         prompt = generate.call_args.args[0]
         self.assertIn('SQL', prompt)
+        self.assertTrue(generate.call_args.kwargs['json_output'])
+        self.assertEqual(result['weeks'][0]['focus'],'SQL')
+        self.assertEqual(result['weeks'][0]['tasks'],['Estudo','Prática','Revisão'])
+        self.assertIsNone(result['ai_advice'])
         self.assertNotIn('EMAIL_PRIVADO', prompt)
         self.assertNotIn('VAGA_PRIVADA', prompt)
 
@@ -39,3 +43,19 @@ class CoachTests(unittest.TestCase):
         result = build_plan('Texto', 'Vaga sem detalhes', 2)
         self.assertEqual(result['skills'], [])
         self.assertEqual(len(result['weeks']), 4)
+
+    @patch('coach.generate',return_value='### Resposta fora do formato')
+    def test_invalid_ai_keeps_local(self,generate):
+        plan = build_plan('Python','SQL',5,True)
+        self.assertEqual(plan['mode'],'local')
+        self.assertEqual(plan['weeks'],build_plan('Python','SQL',5)['weeks'])
+        self.assertTrue(plan['warning'])
+
+    def test_specific_practice(self):
+        plan = build_plan('Python','Comunicação\nTestes\nInglês\nLinux')
+        self.assertTrue(any('pytest' in task for week in plan['weeks'] for task in week['tasks']))
+        self.assertTrue(any('três minutos' in task for week in plan['weeks'] for task in week['tasks']))
+
+    @patch('coach.generate',return_value='{"weeks":[{"week":1,"tasks":["a","b","c"],"deliverable":"d"}]}')
+    def test_partial_ai_rejected(self,generate):
+        self.assertEqual(build_plan('Python','SQL',5,True)['mode'],'local')
