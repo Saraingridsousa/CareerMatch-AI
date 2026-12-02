@@ -1,4 +1,9 @@
 import tempfile
+import os
+import uuid
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from accounts import database
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,15 +15,33 @@ from api import app
 class AccountTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        db_url = 'sqlite:///'+str(Path(self.tmp.name)/'accounts.sqlite3')
+        test_pg = os.getenv('CAREERMATCH_TEST_POSTGRES_URL')
+        if test_pg:
+            # Only use the dedicated disposable database passed to the test job.
+            self.schema = 'cm_test_'+uuid.uuid4().hex
+            self.pg = create_engine(test_pg)
+            with self.pg.begin() as db:
+                db.execute(text('CREATE SCHEMA '+self.schema))
+            db_url = make_url(test_pg).update_query_dict({'options':'-csearch_path='+self.schema}).render_as_string(hide_password=False)
         self.env = patch.dict('os.environ', {
             'GOOGLE_CLIENT_ID':'example.apps.googleusercontent.com','GOOGLE_CLIENT_SECRET':'test',
             'CAREERMATCH_AUTH_SECRET':'x'*40,'CAREERMATCH_BASE_URL':'http://localhost',
-            'CAREERMATCH_DATABASE_URL':'sqlite:///'+str(Path(self.tmp.name)/'accounts.sqlite3')})
+            'CAREERMATCH_DATABASE_URL':db_url})
         self.env.start()
         self.client = TestClient(app, base_url='http://localhost')
 
     def tearDown(self):
+        from accounts import db_for, settings
+        config = settings()
+        if config:
+            db_for(config).dispose()
+        database.cache_clear()
         self.env.stop()
+        if hasattr(self,'pg'):
+            with self.pg.begin() as db:
+                db.execute(text('DROP SCHEMA '+self.schema+' CASCADE'))
+            self.pg.dispose()
         self.tmp.cleanup()
 
     def login(self):

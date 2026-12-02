@@ -17,7 +17,7 @@ from fastapi.responses import RedirectResponse, JSONResponse
 from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2.id_token import verify_oauth2_token
 from itsdangerous import URLSafeTimedSerializer, BadData
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, text, event
 
 router = APIRouter(prefix='/api/auth')
 STATE_COOKIE = 'cm_oauth'
@@ -45,12 +45,22 @@ def settings():
 @lru_cache(maxsize=4)
 def database(url):
     engine = create_engine(url, pool_pre_ping=True)
+    if engine.dialect.name == 'sqlite':
+        @event.listens_for(engine, 'connect')
+        def enable_foreign_keys(connection, record):
+            connection.execute('PRAGMA foreign_keys=ON')
     with engine.begin() as db:
+        if engine.dialect.name == 'postgresql':
+            # Serialize first-start schema initialization across workers.
+            db.execute(text('SELECT pg_advisory_xact_lock(2184851907)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_accounts (id VARCHAR(64) PRIMARY KEY, google_sub VARCHAR(255) UNIQUE NOT NULL, email VARCHAR(320) NOT NULL, name VARCHAR(200) NOT NULL)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_sessions (token_hash VARCHAR(64) PRIMARY KEY, account_id VARCHAR(64) NOT NULL REFERENCES cm_accounts(id) ON DELETE CASCADE, expires BIGINT NOT NULL)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_trackers (account_id VARCHAR(64) PRIMARY KEY REFERENCES cm_accounts(id) ON DELETE CASCADE, revision INTEGER NOT NULL, payload TEXT NOT NULL)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_library (account_id VARCHAR(64) NOT NULL REFERENCES cm_accounts(id) ON DELETE CASCADE, id VARCHAR(64) NOT NULL, kind VARCHAR(20) NOT NULL, title VARCHAR(100) NOT NULL, created_at BIGINT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(account_id,id))'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_ai_usage (bucket VARCHAR(100) NOT NULL, day BIGINT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(bucket,day))'))
+        db.execute(text('CREATE INDEX IF NOT EXISTS cm_sessions_expiry_idx ON cm_sessions(expires)'))
+        db.execute(text('CREATE INDEX IF NOT EXISTS cm_sessions_account_idx ON cm_sessions(account_id)'))
+        db.execute(text('CREATE INDEX IF NOT EXISTS cm_library_account_kind_idx ON cm_library(account_id,kind)'))
     return engine
 
 
