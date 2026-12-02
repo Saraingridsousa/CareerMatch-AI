@@ -50,10 +50,6 @@ class EngineTests(unittest.TestCase):
     def test_punctuation_in_technology(self):
         self.assertEqual(analyze('Projetos com Node.js e C++', 'Node.js\nC++')['score'], 100)
 
-
-if __name__ == '__main__':
-    unittest.main()
-
     def test_inline_sections(self):
         result=analyze('SQL','Requisitos: SQL. Diferenciais: Excel')
         self.assertEqual(result['score'],67)
@@ -67,3 +63,7 @@ if __name__ == '__main__':
 
     def test_expanded_catalog(self):
         self.assertEqual(analyze('DAX e Power Apps','DAX\nPower Apps')['score'],100)
+
+
+if __name__ == '__main__':
+    unittest.main()

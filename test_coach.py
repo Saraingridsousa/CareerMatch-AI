@@ -59,3 +59,11 @@ class CoachTests(unittest.TestCase):
     @patch('coach.generate',return_value='{"weeks":[{"week":1,"tasks":["a","b","c"],"deliverable":"d"}]}')
     def test_partial_ai_rejected(self,generate):
         self.assertEqual(build_plan('Python','SQL',5,True)['mode'],'local')
+
+    def test_duplicate_weeks_rejected(self):
+        import json
+        from coach import integrate_ai
+        weeks=build_plan('Python','SQL')['weeks']
+        raw=json.dumps({'weeks':[{'week':1,'tasks':['a','b','c'],'deliverable':'d'} for _ in range(4)]})
+        with self.assertRaises(ValueError):
+            integrate_ai(raw,weeks)

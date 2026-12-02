@@ -127,15 +127,15 @@ Em GitHub Actions, selecione **Smoke test public demo** e execute manualmente (`
 
 ### Prévia do dashboard e piloto de contas (rc.8)
 
-A página inicial inclui **Explorar dashboard**, uma prévia explicitamente fictícia, sem login, sem acesso a registros privados e sem persistência. O painel da conta real permanece separado. Contas HTTPS exigem ativação explícita (`CAREERMATCH_ACCOUNT_MODE=pilot` com lista de e-mails autorizados, ou `open` após revisão). A página Minha conta permite exportar perfil, tracker, biblioteca e contagens de IA, com confirmação. O modo demonstração exclui textos de currículo do export. Nenhuma credencial real foi configurada.
+A página inicial inclui **Explorar dashboard**, uma prévia explicitamente fictícia, sem login, sem acesso a registros privados e sem persistência. O painel da conta real permanece separado. Contas HTTPS exigem ativação explícita (`CAREERMATCH_ACCOUNT_MODE=pilot` com lista de e-mails autorizados, ou `open` após revisão). A página Minha conta permite exportar perfil, tracker, biblioteca e contagens de IA, com confirmação. O modo demonstração exclui textos de currículo do export. O primeiro login real do piloto foi validado em dezembro de 2026.
 
 ### Conferir a versão publicada
 
-Após o próximo deploy, consulte [API version](https://careermatch-ai-1osl.onrender.com/api/version) para identificar a versão em execução. O workflow manual **Smoke test public demo** aceita a versão esperada e testa saúde, análise, comparação, revisão, plano e entrevista local, além dos bloqueios de recursos. Execute somente após a atualização Live. Não habilite login no serviço de demonstração antes de ajustar o teste de exportação (espera 503 com contas desabilitadas).
+Após o próximo deploy, consulte [API version](https://careermatch-ai-1osl.onrender.com/api/version) para identificar a versão em execução. O workflow manual **Smoke test public demo** aceita a versão esperada e testa saúde, análise, comparação, revisão, plano e entrevista local, além dos bloqueios de recursos. Execute somente após a atualização Live. O smoke test aceita 401 para exportação anônima quando a autenticação está habilitada e 503 quando desabilitada.
 
 ### Estado do piloto hospedado
 
-Google OAuth e Neon PostgreSQL estão integrados; o primeiro acesso real foi confirmado. O piloto é restrito à lista de e-mails autorizados. A integração Gemini opcional está preparada para complementar planos com dados estruturados de competências, condicionada a chave configurada, autorização, quotas e consentimento. Na demonstração, entrevistas, reescrita, PDF e embeddings permanecem locais/indisponíveis para IA externa. Use dados fictícios.
+Google OAuth e Neon PostgreSQL estão integrados; o primeiro acesso real foi confirmado. O piloto é restrito à lista de e-mails autorizados. A integração Gemini opcional está preparada para complementar planos com dados estruturados de competências, condicionada a chave configurada, autorização, quotas e consentimento. Na demonstração, entrevistas e reescrita com IA externa permanecem bloqueadas; PDF é permitido no piloto autenticado e embeddings continuam desativados. Use dados fictícios.
 
 ### RC.11 — qualidade do diagnóstico e do coach
 
