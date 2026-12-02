@@ -47,3 +47,7 @@ Com a autenticação configurada, o Gemini exige conta válida, origem da aplica
 ### Validação sem custos de hospedagem de banco
 
 O job PostgreSQL do GitHub Actions usa um contêiner descartável, credenciais fictícias e schemas exclusivos por teste. Ele testa o SQL da biblioteca, sessões e quotas, não o Google real nem backups e TLS de produção. Não use um PostgreSQL de produção para `CAREERMATCH_TEST_POSTGRES_URL`: os testes criam e removem schemas próprios. O serviço Render Free continua sem banco de produção.
+
+## 7. Piloto restrito de contas
+
+Em uma origem HTTPS, credenciais por si só não habilitam contas: o padrão é `disabled`. Para um piloto autorizado, configure `CAREERMATCH_ACCOUNT_MODE=pilot` e `CAREERMATCH_PILOT_EMAILS` com uma lista de e-mails verificados separados por vírgula, diretamente no ambiente do servidor (não no repositório). A lista vazia desativa o login; remover um e-mail invalida o acesso às sessões existentes enquanto ele estiver fora da lista. Não use e-mails corporativos sem autorização. O modo `open` permite cadastro amplo somente quando configurado explicitamente em HTTPS; não o habilite antes da revisão de produção. Em localhost, o padrão com credenciais completas continua `open` para testes. Não foi ativado o piloto no Render. A demonstração continua bloqueando Gemini, PDF e embeddings.

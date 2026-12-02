@@ -39,6 +39,13 @@ def settings():
     if not origin.hostname:
         return None
     config['CAREERMATCH_BASE_URL'] = config['CAREERMATCH_BASE_URL'].rstrip('/')
+    # Hosted accounts must be deliberately enabled. Local development remains opt-in via credentials.
+    mode = os.getenv('CAREERMATCH_ACCOUNT_MODE', 'disabled' if origin.scheme == 'https' else 'open').strip().lower()
+    allowed = frozenset(value.strip().casefold() for value in os.getenv('CAREERMATCH_PILOT_EMAILS','').split(',') if value.strip())
+    if mode not in ('pilot','open') or (mode == 'pilot' and not allowed):
+        return None
+    config['ACCOUNT_MODE'] = mode
+    config['PILOT_EMAILS'] = allowed
     return config
 
 
@@ -97,6 +104,8 @@ def authenticate(config, claims):
     email = claims.get('email')
     if not isinstance(sub, str) or not sub or len(sub) > 255 or not isinstance(email, str) or not email or len(email)>320 or claims.get('email_verified') is not True:
         raise ValueError('Invalid identity')
+    if config['ACCOUNT_MODE'] == 'pilot' and email.strip().casefold() not in config['PILOT_EMAILS']:
+        raise ValueError('Identity not allowed in pilot')
     name = str(claims.get('name') or 'Usuário')[:200]
     token = secrets.token_urlsafe(48)
     now = int(time.time())
@@ -117,6 +126,8 @@ def current_account(request, config):
     with db_for(config).connect() as db:
         row = db.execute(text('SELECT a.id,a.email,a.name FROM cm_accounts a JOIN cm_sessions s ON a.id=s.account_id WHERE s.token_hash=:token AND s.expires>:now'),
                          {'token':digest(token),'now':int(time.time())}).mappings().first()
+        if row and config['ACCOUNT_MODE'] == 'pilot' and row['email'].strip().casefold() not in config['PILOT_EMAILS']:
+            return None
         return dict(row) if row else None
 
 
@@ -141,7 +152,7 @@ def mutation_guard(request, config):
 @router.get('/me')
 def me(request: Request):
     config = settings()
-    return {'configured': bool(config), 'account': current_account(request, config) if config else None}
+    return {'configured': bool(config), 'account': current_account(request, config) if config else None, 'pilot': bool(config and config['ACCOUNT_MODE']=='pilot')}
 
 
 @router.get('/google')

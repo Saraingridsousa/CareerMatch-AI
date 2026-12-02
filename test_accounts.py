@@ -107,3 +107,27 @@ class AccountTests(unittest.TestCase):
         account = self.login()
         self.assertEqual(self.client.delete('/api/auth/account',headers={'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':'wrong'}).status_code, 409)
         self.assertEqual(self.client.get('/api/auth/me').json()['account']['id'], account['id'])
+
+    @patch.dict('os.environ',{'CAREERMATCH_BASE_URL':'https://example.test','CAREERMATCH_ACCOUNT_MODE':'disabled'})
+    def test_hosted_accounts_disabled_by_default(self):
+        from accounts import settings
+        os.environ.pop('CAREERMATCH_ACCOUNT_MODE',None)
+        self.assertIsNone(settings())
+        self.assertFalse(self.client.get('/api/auth/me').json()['configured'])
+
+    @patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'pilot','CAREERMATCH_PILOT_EMAILS':''})
+    def test_empty_pilot_is_disabled(self):
+        self.assertFalse(self.client.get('/api/auth/me').json()['configured'])
+
+    @patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'pilot','CAREERMATCH_PILOT_EMAILS':' TEST@example.com '})
+    def test_pilot_restricts_login_and_existing_sessions(self):
+        account = self.login()
+        self.assertTrue(self.client.get('/api/auth/me').json()['pilot'])
+        start=self.client.get('/api/auth/google',follow_redirects=False)
+        params=parse_qs(urlparse(start.headers['location']).query)
+        with patch('accounts.exchange',return_value={'sub':'unapproved','email':'other@example.com','email_verified':True,'nonce':params['nonce'][0]}):
+            response=self.client.get('/api/auth/callback',params={'code':'fake','state':params['state'][0]},follow_redirects=False)
+        self.assertIn('login=failed',response.headers['location'])
+        with patch.dict('os.environ',{'CAREERMATCH_PILOT_EMAILS':'another@example.com'}):
+            self.assertIsNone(self.client.get('/api/auth/me').json()['account'])
+            self.assertEqual(self.client.get('/api/auth/tracker',headers={'X-CareerMatch-Account':account['id']}).status_code,401)
