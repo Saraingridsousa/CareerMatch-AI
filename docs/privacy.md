@@ -18,3 +18,5 @@ Na demonstração pública, não importe dados corporativos ou pessoais reais. O
 Contas HTTPS ficam desabilitadas por padrão. Um piloto opcional exige lista de e-mails verificados; a lista deve ficar nas variáveis privadas do servidor, nunca no código. Revise e autorize o tratamento de dados de identidade antes de habilitar qualquer conta real.
 
 A exportação da conta reúne perfil, candidaturas, biblioteca e contagens de tentativas de IA em JSON. Não inclui credenciais, hashes de sessão nem identificadores internos do Google. No modo demonstração exclui textos de currículos armazenados. O arquivo pode conter dados pessoais e não é criptografado; não é um formato de importação automática da conta inteira.
+
+Contas hospedadas exigem PostgreSQL e TLS explícito; prefira verificação completa do certificado do banco. O pool limita conexões e SQLAlchemy oculta parâmetros de consulta em erros. Isso não constitui criptografia de conteúdo em repouso nem comprovação de conformidade.

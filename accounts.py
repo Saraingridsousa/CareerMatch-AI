@@ -18,6 +18,8 @@ from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2.id_token import verify_oauth2_token
 from itsdangerous import URLSafeTimedSerializer, BadData
 from sqlalchemy import create_engine, text, event
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError, SQLAlchemyError
 
 router = APIRouter(prefix='/api/auth')
 STATE_COOKIE = 'cm_oauth'
@@ -39,6 +41,14 @@ def settings():
     if not origin.hostname:
         return None
     config['CAREERMATCH_BASE_URL'] = config['CAREERMATCH_BASE_URL'].rstrip('/')
+    # Never enable hosted accounts with ephemeral SQLite or a plaintext database connection.
+    if origin.scheme == 'https':
+        try:
+            db_url = make_url(config['CAREERMATCH_DATABASE_URL'])
+            if db_url.drivername not in ('postgres','postgresql','postgresql+psycopg') or not db_url.host or db_url.query.get('sslmode') not in ('require','verify-ca','verify-full'):
+                return None
+        except (ArgumentError, ValueError):
+            return None
     # Hosted accounts must be deliberately enabled. Local development remains opt-in via credentials.
     mode = os.getenv('CAREERMATCH_ACCOUNT_MODE', 'disabled' if origin.scheme == 'https' else 'open').strip().lower()
     allowed = frozenset(value.strip().casefold() for value in os.getenv('CAREERMATCH_PILOT_EMAILS','').split(',') if value.strip())
@@ -51,7 +61,11 @@ def settings():
 
 @lru_cache(maxsize=4)
 def database(url):
-    engine = create_engine(url, pool_pre_ping=True)
+    parsed = make_url(url)
+    options = {'pool_pre_ping': True, 'hide_parameters': True}
+    if parsed.get_backend_name() == 'postgresql':
+        options.update(pool_size=3, max_overflow=2, pool_timeout=8, pool_recycle=300, connect_args={'connect_timeout':8})
+    engine = create_engine(url, **options)
     if engine.dialect.name == 'sqlite':
         @event.listens_for(engine, 'connect')
         def enable_foreign_keys(connection, record):
@@ -152,7 +166,11 @@ def mutation_guard(request, config):
 @router.get('/me')
 def me(request: Request):
     config = settings()
-    return {'configured': bool(config), 'account': current_account(request, config) if config else None, 'pilot': bool(config and config['ACCOUNT_MODE']=='pilot')}
+    try:
+        account = current_account(request, config) if config else None
+    except SQLAlchemyError:
+        raise HTTPException(503, 'Conta temporariamente indisponível. Tente novamente.') from None
+    return {'configured': bool(config), 'account': account, 'pilot': bool(config and config['ACCOUNT_MODE']=='pilot')}
 
 
 @router.get('/google')

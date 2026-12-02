@@ -131,3 +131,21 @@ class AccountTests(unittest.TestCase):
         with patch.dict('os.environ',{'CAREERMATCH_PILOT_EMAILS':'another@example.com'}):
             self.assertIsNone(self.client.get('/api/auth/me').json()['account'])
             self.assertEqual(self.client.get('/api/auth/tracker',headers={'X-CareerMatch-Account':account['id']}).status_code,401)
+
+    @patch.dict('os.environ',{'CAREERMATCH_BASE_URL':'https://example.test','CAREERMATCH_ACCOUNT_MODE':'pilot','CAREERMATCH_PILOT_EMAILS':'test@example.com'})
+    def test_hosted_database_requires_postgres_and_tls(self):
+        from accounts import settings
+        for invalid in ('sqlite:///local.db','postgresql://test:test@localhost/db','postgresql://test:test@localhost/db?sslmode=disable','invalid'):
+            with self.subTest(url=invalid), patch.dict('os.environ',{'CAREERMATCH_DATABASE_URL':invalid}):
+                self.assertIsNone(settings())
+        for mode in ('require','verify-full'):
+            with patch.dict('os.environ',{'CAREERMATCH_DATABASE_URL':'postgresql://test:test@db.example/db?sslmode='+mode}):
+                self.assertIsNotNone(settings())
+
+    def test_database_error_does_not_expose_connection_string(self):
+        from sqlalchemy.exc import OperationalError
+        self.login()
+        with patch('accounts.current_account',side_effect=OperationalError('private database URL',None,Exception('private secret'))):
+            result=self.client.get('/api/auth/me')
+            self.assertEqual(result.status_code,503)
+            self.assertNotIn('private secret',result.text)
