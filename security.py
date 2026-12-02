@@ -46,6 +46,9 @@ class SafetyMiddleware:
                 message = {**message, 'headers': headers}
             await send(message)
 
+        if scope.get('method') == 'GET' and path in ('/api/auth/google','/api/auth/callback') and not auth_budget.allow():
+            return await JSONResponse({'detail':'Muitas tentativas de login. Tente novamente em instantes.'},status_code=429,headers={'Retry-After':'60'})(scope,receive,protected_send)
+
         if public_demo() and path in ('/api/pdf', '/api/semantic'):
             return await JSONResponse({'detail': 'Recurso indisponível na demonstração pública. Use a versão local.'}, status_code=403)(scope, receive, protected_send)
 
@@ -116,3 +119,6 @@ provider_budget = ProviderBudget()
 # Bounded process-wide budget for a small public demo, not an individual-user quota.
 # Avoid untrusted forwarded IP headers and unbounded per-address maps.
 demo_budget = ProviderBudget(limit=120, window=60)
+
+# Process-wide bounded OAuth traffic; test/pilot only, not per-user rate limiting.
+auth_budget = ProviderBudget(limit=60, window=60)

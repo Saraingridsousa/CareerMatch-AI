@@ -29,6 +29,8 @@ class AccountTests(unittest.TestCase):
             'CAREERMATCH_AUTH_SECRET':'x'*40,'CAREERMATCH_BASE_URL':'http://localhost',
             'CAREERMATCH_DATABASE_URL':db_url})
         self.env.start()
+        self.auth_budget = patch('security.auth_budget.allow',return_value=True)
+        self.auth_budget.start()
         self.client = TestClient(app, base_url='http://localhost')
 
     def tearDown(self):
@@ -37,6 +39,7 @@ class AccountTests(unittest.TestCase):
         if config:
             db_for(config).dispose()
         database.cache_clear()
+        self.auth_budget.stop()
         self.env.stop()
         if hasattr(self,'pg'):
             with self.pg.begin() as db:
@@ -174,3 +177,39 @@ class AccountTests(unittest.TestCase):
                     self.assertEqual(client.get('/api/health').status_code,200)
             self.assertIn('CareerMatch database startup check: FAILED',' '.join(logs.output))
             self.assertNotIn('secret connection details',' '.join(logs.output))
+
+    def test_nonce_and_unverified_email_rejected(self):
+        for valid_nonce,verified in ((False,True),(True,False)):
+            start=self.client.get('/api/auth/google',follow_redirects=False)
+            params=parse_qs(urlparse(start.headers['location']).query)
+            with patch('accounts.exchange',return_value={'sub':'unverified','email':'fake@example.com','email_verified':verified,'nonce':params['nonce'][0] if valid_nonce else 'invalid'}):
+                result=self.client.get('/api/auth/callback',params={'code':'fake','state':params['state'][0]},follow_redirects=False)
+            self.assertIn('login=failed',result.headers['location'])
+            self.assertIsNone(self.client.get('/api/auth/me').json()['account'])
+
+    def test_secure_cookie_and_session_rotation(self):
+        from accounts import SESSION_COOKIE
+        self.login()
+        old=self.client.cookies.get(SESSION_COOKIE)
+        self.login()
+        self.assertNotEqual(old,self.client.cookies.get(SESSION_COOKIE))
+        stale=TestClient(app,base_url='http://localhost')
+        stale.cookies.set(SESSION_COOKIE,old)
+        self.assertIsNone(stale.get('/api/auth/me').json()['account'])
+        with patch.dict('os.environ',{'CAREERMATCH_BASE_URL':'https://example.test','CAREERMATCH_ACCOUNT_MODE':'pilot','CAREERMATCH_PILOT_EMAILS':'test@example.com','CAREERMATCH_DATABASE_URL':'postgresql://test:test@db.example/db?sslmode=require'}):
+            client=TestClient(app,base_url='https://example.test')
+            result=client.get('/api/auth/google',follow_redirects=False)
+            cookie=result.headers['set-cookie'].lower()
+            self.assertIn('httponly',cookie)
+            self.assertIn('secure',cookie)
+            self.assertIn('samesite=lax',cookie)
+            self.assertEqual(parse_qs(urlparse(result.headers['location']).query)['redirect_uri'],['https://example.test/api/auth/callback'])
+
+    def test_oauth_budget_and_callback_limits(self):
+        with patch('security.auth_budget.allow',return_value=False):
+            self.assertEqual(self.client.get('/api/auth/google').status_code,429)
+            self.assertEqual(self.client.get('/api/health').status_code,200)
+        with patch('accounts.exchange') as exchange:
+            result=self.client.get('/api/auth/callback',params={'code':'x'*4097,'state':'x'},follow_redirects=False)
+            self.assertIn('login=failed',result.headers['location'])
+            exchange.assert_not_called()

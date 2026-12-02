@@ -16,7 +16,7 @@ from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2.id_token import verify_oauth2_token
-from itsdangerous import URLSafeTimedSerializer, BadData
+from itsdangerous import URLSafeTimedSerializer
 from sqlalchemy import create_engine, text, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError, SQLAlchemyError
@@ -138,7 +138,7 @@ def redirect_home(config, error=False):
     return response
 
 
-def authenticate(config, claims):
+def authenticate(config, claims, previous_token=''):
     sub = claims.get('sub')
     email = claims.get('email')
     if not isinstance(sub, str) or not sub or len(sub) > 255 or not isinstance(email, str) or not email or len(email)>320 or claims.get('email_verified') is not True:
@@ -153,6 +153,8 @@ def authenticate(config, claims):
                    {'id': secrets.token_hex(16), 'sub': sub, 'email': email, 'name': name})
         account = db.execute(text('SELECT id FROM cm_accounts WHERE google_sub=:sub'), {'sub':sub}).scalar_one()
         db.execute(text('DELETE FROM cm_sessions WHERE expires<=:now'), {'now':now})
+        if previous_token and len(previous_token)<=200:
+            db.execute(text('DELETE FROM cm_sessions WHERE token_hash=:token'), {'token':digest(previous_token)})
         db.execute(text('INSERT INTO cm_sessions (token_hash,account_id,expires) VALUES (:token,:account,:expires)'),
                    {'token':digest(token),'account':account,'expires':now+SESSION_SECONDS})
     return token
@@ -220,7 +222,12 @@ def exchange(config, code, verifier):
         'code':code,'grant_type':'authorization_code','redirect_uri':config['CAREERMATCH_BASE_URL']+'/api/auth/callback',
         'code_verifier':verifier}, timeout=15)
     response.raise_for_status()
-    return verify_oauth2_token(response.json()['id_token'], GoogleRequest(), config['GOOGLE_CLIENT_ID'])
+    # Google's certificate fetch also needs an explicit bounded timeout.
+    transport = GoogleRequest()
+    def bounded_request(*args, **kwargs):
+        kwargs['timeout'] = 10
+        return transport(*args, **kwargs)
+    return verify_oauth2_token(response.json()['id_token'], bounded_request, config['GOOGLE_CLIENT_ID'])
 
 
 @router.get('/callback')
@@ -229,14 +236,15 @@ def callback(request: Request, code: str = '', state: str = '', error: str = '')
     if not config:
         raise HTTPException(503, 'Login Google não configurado.')
     try:
+        if len(code)>4096 or len(state)>128 or len(error)>256:
+            raise ValueError('Invalid callback parameters')
         saved = signer(config).loads(request.cookies.get(STATE_COOKIE, ''), max_age=600)
         if error or not code or not state or not hmac.compare_digest(state, saved['state']):
             raise ValueError('Invalid state')
         claims = exchange(config, code, saved['verifier'])
         if not hmac.compare_digest(str(claims.get('nonce','')), saved['nonce']):
             raise ValueError('Invalid nonce')
-        token = authenticate(config, claims)
-        revoke(request, config)
+        token = authenticate(config, claims, request.cookies.get(SESSION_COOKIE,''))
     except Exception:
         return redirect_home(config, error=True)
     response = redirect_home(config)

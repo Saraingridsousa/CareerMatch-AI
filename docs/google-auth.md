@@ -63,3 +63,7 @@ O projeto dedicado CareerMatch AI usa PostgreSQL 16 e um usuário de aplicação
 ### Verificar Render → Neon
 
 Com o banco previamente criado e `CAREERMATCH_DB_INITIALIZE=0`, ative `CAREERMATCH_DB_CHECK_ON_START=1`. O servidor consulta as cinco tabelas sem ler registros ou executar DDL. Os logs de inicialização mostram somente `CareerMatch database startup check: OK` ou `FAILED`. A demonstração permanece disponível mesmo se a conexão falhar. O check não é um keep-alive periódico e não prova o fluxo OAuth.
+
+### Limites e segurança do fluxo OAuth
+
+O início e callback do Google compartilham um limite de 60 solicitações por minuto por processo, separado da demonstração; não é proteção distribuída nem por usuário. O callback rejeita parâmetros excessivos e a busca de certificados tem timeout. O login rotaciona a sessão e revoga a sessão anterior na mesma transação. A validação de nonce, e-mail verificado, cookie HTTPS, revogação e limites tem testes automatizados. O Render → Neon já retornou startup check OK; Google real ainda depende das credenciais e do piloto.
