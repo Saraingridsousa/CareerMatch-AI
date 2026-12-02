@@ -60,7 +60,7 @@ def settings():
 
 
 @lru_cache(maxsize=4)
-def database(url):
+def database(url, initialize=True):
     parsed = make_url(url)
     options = {'pool_pre_ping': True, 'hide_parameters': True}
     if parsed.get_backend_name() == 'postgresql':
@@ -70,6 +70,15 @@ def database(url):
         @event.listens_for(engine, 'connect')
         def enable_foreign_keys(connection, record):
             connection.execute('PRAGMA foreign_keys=ON')
+    if not initialize:
+        try:
+            with engine.connect() as db:
+                for table in ('cm_accounts','cm_sessions','cm_trackers','cm_library','cm_ai_usage'):
+                    db.execute(text('SELECT 1 FROM '+table+' LIMIT 0'))
+        except Exception:
+            engine.dispose()
+            raise
+        return engine
     with engine.begin() as db:
         if engine.dialect.name == 'postgresql':
             # Serialize first-start schema initialization across workers.
@@ -91,7 +100,8 @@ def db_for(config):
         url = 'postgresql+psycopg://' + url[len('postgres://'):]
     elif url.startswith('postgresql://'):
         url = 'postgresql+psycopg://' + url[len('postgresql://'):]
-    return database(url)
+    initialize = os.getenv('CAREERMATCH_DB_INITIALIZE','1').strip() != '0'
+    return database(url, initialize)
 
 
 def digest(value):

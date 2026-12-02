@@ -149,3 +149,10 @@ class AccountTests(unittest.TestCase):
             result=self.client.get('/api/auth/me')
             self.assertEqual(result.status_code,503)
             self.assertNotIn('private secret',result.text)
+
+    def test_preprovisioned_schema_without_ddl(self):
+        from accounts import db_for, settings
+        db_for(settings())
+        with patch.dict('os.environ',{'CAREERMATCH_DB_INITIALIZE':'0'}):
+            account=self.login()
+            self.assertIsNotNone(account)
