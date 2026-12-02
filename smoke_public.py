@@ -1,5 +1,6 @@
 """Small manual smoke test against the public fictitious-data demo."""
 import json
+import argparse
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -27,13 +28,27 @@ def expect(path, status, payload=None):
 
 
 if __name__ == '__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--expected-version',default='')
+    args=parser.parse_args()
     assert b'<html' in expect('/',200).lower()
+    version=json.loads(expect('/api/version',200))['version']
+    assert version!='unknown'
+    if args.expected_version and version!=args.expected_version:
+        raise RuntimeError(f'Expected version {args.expected_version}, received {version}')
+    print('Release:',version,flush=True)
     assert json.loads(expect('/api/health',200))['status']=='ok'
     assert json.loads(expect('/api/config',200))['public_demo'] is True
     assert json.loads(expect('/api/ai/status',200))['configured'] is False
     data={'cv':'Desenvolvedora júnior. Projetos com Python, Pandas, Excel, Git e automação de processos.',
           'job':'Analista de Dados Jr.\nRequisitos: Python, SQL, Pandas, Excel.\nDiferencial: Power BI.'}
     assert json.loads(expect('/api/analyze',200,data))['score']==67
+    expect('/api/optimize',200,data)
+    expect('/api/compare',200,{'cv':data['cv'],'jobs':[{'title':'Vaga fictícia','description':data['job']}]})
+    assert json.loads(expect('/api/coach',200,{**data,'hours':3}))['mode']=='local'
+    assert len(json.loads(expect('/api/interview',200,data))['questions'])>0
+    expect('/api/interview/feedback',200,{'kind':'technical','skill':'SQL','answer':'Usaria consultas em uma base fictícia.'})
+    expect('/api/auth/export',503)
     expect('/api/semantic',403,data)
     expect('/api/pdf',403,{})
     expect('/api/coach',403,{**data,'use_ai':True,'consent':True})

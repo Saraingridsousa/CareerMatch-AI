@@ -128,3 +128,7 @@ Em GitHub Actions, selecione **Smoke test public demo** e execute manualmente (`
 ### Prévia do dashboard e piloto de contas (rc.8)
 
 A página inicial inclui **Explorar dashboard**, uma prévia explicitamente fictícia, sem login, sem acesso a registros privados e sem persistência. O painel da conta real permanece separado. Contas HTTPS exigem ativação explícita (`CAREERMATCH_ACCOUNT_MODE=pilot` com lista de e-mails autorizados, ou `open` após revisão). A página Minha conta permite exportar perfil, tracker, biblioteca e contagens de IA, com confirmação. O modo demonstração exclui textos de currículo do export. Nenhuma credencial real foi configurada.
+
+### Conferir a versão publicada
+
+Após o próximo deploy, consulte [API version](https://careermatch-ai-1osl.onrender.com/api/version) para identificar a versão em execução. O workflow manual **Smoke test public demo** aceita a versão esperada e testa saúde, análise, comparação, revisão, plano e entrevista local, além dos bloqueios de recursos. Execute somente após a atualização Live. Não habilite login no serviço de demonstração antes de ajustar o teste de exportação (espera 503 com contas desabilitadas).

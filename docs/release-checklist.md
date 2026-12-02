@@ -10,7 +10,8 @@
 - [x] Implementar quotas SQL diárias por conta e globais, além do limite por processo.
 - [x] Validar CI e geração de capturas da rc.6.
 - [x] Validar CI da rc.7 (Python, PostgreSQL 16 e navegador).
-- [ ] Inspecionar visualmente capturas; validar CI da rc.8.
+- [x] Validar CI da rc.8 (Python, PostgreSQL e navegador).
+- [ ] Inspecionar visualmente capturas.
 - [x] Implementar autenticação Google opcional e tracker sincronizado.
 - [x] Dashboard pessoal, biblioteca opt-in, planos persistentes e importação de visitante.
 - [x] Reescrita assistida de trecho autorizado e perguntas técnicas específicas.
@@ -18,7 +19,10 @@
 - [ ] Configurar credenciais OAuth e banco SQL persistente; validar Google real, revogação e sincronização em dois dispositivos.
 - [x] Criar serviço Render Free e confirmar status Live da rc.6: https://careermatch-ai-1osl.onrender.com/.
 - [x] Confirmar deploy Live da rc.7 no Render Free.
-- [ ] Confirmar atualização da rc.8, HTTPS e limites de recursos.
+- [x] Confirmar status Live da rc.8 no Render Free.
+- [x] Exigir PostgreSQL com TLS para contas hospedadas e limitar pool.
+- [x] Adicionar endpoint de versão e ampliar smoke test manual.
+- [ ] Executar smoke test HTTP na versão mais recente.
 - [x] Implementar proteção de requisições públicas e prazo total de upload.
 - [x] Validar job PostgreSQL 16 descartável da rc.7.
 - [x] Implementar piloto de contas restrito, exportação da conta e prévia fictícia do dashboard.

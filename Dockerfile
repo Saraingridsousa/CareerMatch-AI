@@ -8,6 +8,7 @@ COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 COPY api.py engine.py semantic.py optimizer.py analytics.py ai_service.py coach.py interview.py security.py accounts.py library.py quotas.py ./
 COPY --from=frontend /build/dist ./frontend/dist
+COPY --from=frontend /build/package.json ./frontend/package.json
 RUN groupadd --system appuser && useradd --system --gid appuser --no-create-home appuser
 USER appuser
 EXPOSE 8000

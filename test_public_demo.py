@@ -22,3 +22,12 @@ class PublicDemoTests(unittest.TestCase):
         client = TestClient(app)
         self.assertFalse(client.get('/api/config').json()['public_demo'])
         self.assertEqual(client.post('/api/pdf', files={'file':('test.pdf',b'bad','application/pdf')}).status_code, 422)
+
+    def test_release_version_matches_frontend(self):
+        import json
+        from pathlib import Path
+        expected=json.loads((Path(__file__).parent/'frontend'/'package.json').read_text(encoding='utf-8'))['version']
+        response=TestClient(app).get('/api/version')
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json(),{'version':expected})
+        self.assertEqual(response.headers['cache-control'],'no-store')

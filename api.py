@@ -17,7 +17,14 @@ from ai_service import configured
 from semantic import analyze_semantic, SemanticUnavailable
 import os, json
 
-app = FastAPI(title="CareerMatch AI")
+def release_version():
+    try:
+        return json.loads((Path(__file__).parent/'frontend'/'package.json').read_text(encoding='utf-8'))['version']
+    except (OSError, ValueError, KeyError):
+        return 'unknown'
+
+
+app = FastAPI(title="CareerMatch AI", version=release_version())
 app.add_middleware(SafetyMiddleware)
 from accounts import router as accounts_router, settings, current_account
 from quotas import auth_required, reserve
@@ -133,6 +140,11 @@ def app_config():
 
 @app.get("/api/health")
 def health(): return {"status":"ok"}
+
+
+@app.get("/api/version")
+def version():
+    return {"version": app.version}
 
 @app.post("/api/analyze")
 def match(data: AnalysisInput):
