@@ -17,6 +17,17 @@ def limit(name, default, maximum):
         return default
 
 
+def remaining(config, account):
+    day = int(time.time()) // 86400
+    caps = {'global':limit('CAREERMATCH_AI_GLOBAL_DAILY',100,10000),
+            'account:'+account['id']:limit('CAREERMATCH_AI_ACCOUNT_DAILY',10,1000)}
+    with db_for(config).connect() as db:
+        used = dict(db.execute(text('SELECT bucket,used FROM cm_ai_usage WHERE day=:day AND bucket IN (:global,:account)'),
+            {'day':day,'global':'global','account':'account:'+account['id']}).all())
+    return {'remaining':min(max(0,cap-used.get(bucket,0)) for bucket,cap in caps.items()),
+            'account_limit':caps['account:'+account['id']],'reset_at':(day+1)*86400}
+
+
 def reserve(request):
     """Count attempts, including provider failures, and enforce both limits atomically."""
     config, account = require_account(request)

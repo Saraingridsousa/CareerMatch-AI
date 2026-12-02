@@ -53,11 +53,23 @@ async def validation_error(request, exc):
     return JSONResponse(status_code=422, content={"detail": "Dados inválidos. Confira os campos e limites."})
 
 
-def check_ai_budget(use_ai, request):
+def pilot_ai_enabled():
+    return public_demo() and os.getenv('CAREERMATCH_PILOT_AI','0') == '1'
+
+
+def check_ai_budget(use_ai, request, feature='coach'):
     if not use_ai:
         return
     if public_demo():
-        raise HTTPException(403, 'IA externa desativada na demonstração pública.')
+        if not pilot_ai_enabled() or feature != 'coach':
+            raise HTTPException(403, 'IA externa desativada para este recurso na demonstração pública.')
+        config = settings()
+        if not config or config['ACCOUNT_MODE'] != 'pilot':
+            raise HTTPException(403, 'IA disponível apenas durante o piloto restrito.')
+        if not current_account(request, config):
+            raise HTTPException(401, 'Entre com uma conta autorizada para utilizar IA.')
+        if not configured():
+            raise HTTPException(503, 'Gemini ainda não configurado. Use o modo local.')
     if not configured():
         return
     # Local-only mode without configured auth retains the process-wide budget.
@@ -104,9 +116,16 @@ class CoachInput(AnalysisInput):
 @app.get("/api/ai/status")
 def ai_status(request: Request):
     config = settings()
-    required = auth_required()
-    allowed = not required or (config is not None and current_account(request, config) is not None)
-    return {'configured': bool(not public_demo() and configured() and allowed), 'requires_account': required}
+    required = auth_required() or public_demo()
+    account = current_account(request, config) if config else None
+    allowed = not required or account is not None
+    pilot = pilot_ai_enabled() and bool(config and config['ACCOUNT_MODE']=='pilot' and account)
+    enabled = bool(configured() and allowed and (not public_demo() or pilot))
+    features = {'coach':enabled,'interview':enabled and not public_demo(),'rewrite':enabled and not public_demo()}
+    from quotas import remaining
+    usage = remaining(config, account) if enabled and account else None
+    return {'configured':enabled,'requires_account':required,'features':features,
+            'pilot':bool(pilot),'usage':usage}
 
 
 @app.post("/api/coach")
@@ -140,7 +159,7 @@ def interview_feedback(data: InterviewFeedbackInput, request: Request):
         raise HTTPException(422, "Preencha sua resposta.")
     if data.use_ai and not data.consent:
         raise HTTPException(422, "Autorize o envio da resposta ao Gemini.")
-    check_ai_budget(data.use_ai, request)
+    check_ai_budget(data.use_ai, request, 'interview')
     try:
         return feedback(data.kind, data.skill, data.answer, data.use_ai)
     except ValueError as exc:
@@ -183,7 +202,7 @@ class RewriteInput(BaseModel):
 def rewrite(data: RewriteInput, request: Request):
     if not data.consent:
         raise HTTPException(422, 'Autorize o envio do trecho selecionado.')
-    check_ai_budget(True, request)
+    check_ai_budget(True, request, 'rewrite')
     try:
         return {'suggestion':rewrite_excerpt(data.excerpt,data.skill),
                 'note':'Sugestão de IA. Confira cada fato e edite manualmente; nada foi alterado.'}
