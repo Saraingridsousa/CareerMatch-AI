@@ -3,6 +3,7 @@ import {test,expect} from '@playwright/test';
 test('demo analysis, resume review and local coach',async({page})=>{
  await page.goto('/');
  await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await expect(page.getByRole('button',{name:'Usar exemplo',exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
  await expect(page.getByText('67%',{exact:true})).toBeVisible();
  await page.locator('.sidebar').getByRole('button',{name:'Otimizar currículo'}).click();
@@ -259,7 +260,9 @@ test('application is written to account tracker with the analysis in one update'
  });
  await page.goto('/');
  await page.locator('.sidebar').getByRole('button',{name:'Analisar oportunidade'}).click();
- await page.getByRole('button',{name:'Usar exemplo'}).click();
+ await expect(page.getByRole('button',{name:'Usar exemplo',exact:true})).toHaveCount(0);
+ await page.locator('#cv').fill('Desenvolvedora júnior. Projetos com Python, Pandas, Excel, Git e automação de processos.');
+ await page.locator('#job').fill('Analista de Dados Jr.\nRequisitos: Python, SQL, Pandas, Excel.\nDiferencial: Power BI.');
  await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
  await page.getByRole('button',{name:'Já me candidatei'}).click();
  await page.getByLabel('Cargo da vaga').fill('Estágio em Dados');
