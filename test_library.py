@@ -50,3 +50,25 @@ class LibraryTests(AccountTests):
             result = self.client.get(path+'?include_resumes=false',headers=headers)
             self.assertNotIn('FICTICIO',result.text)
             self.assertEqual(len(result.json()['records']),1)
+
+    def test_account_export_is_scoped_and_demo_excludes_resume_text(self):
+        account = self.login()
+        headers = {'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':account['id']}
+        path = '/api/auth/export'
+        self.assertEqual(self.client.get(path).status_code,409)
+        with patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'0'}):
+            self.assertEqual(self.client.post('/api/auth/library',json={'title':'CV','payload':{'kind':'resume','text':'FICTICIO_PRIVADO','consent':True}},headers=headers).status_code,201)
+            response = self.client.get(path,headers=headers)
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json()['profile'],account)
+            self.assertIn('FICTICIO_PRIVADO',response.text)
+            self.assertNotIn('token_hash',response.text)
+            self.assertNotIn('google_sub',response.text)
+            self.assertEqual(response.headers['cache-control'],'no-store')
+        with patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'1'}):
+            result=self.client.get(path,headers=headers)
+            self.assertNotIn('FICTICIO_PRIVADO',result.text)
+            self.assertTrue(result.json()['resumeTextExcluded'])
+        self.assertEqual(self.client.get(path,headers={'X-CareerMatch-Account':'other'}).status_code,409)
+        self.assertEqual(self.client.post('/api/auth/logout',headers=headers).status_code,200)
+        self.assertEqual(self.client.get(path,headers=headers).status_code,401)

@@ -157,3 +157,20 @@ test('tracker imports a backup without duplicating IDs and supports editing and 
  await page.getByLabel('Buscar oportunidade').fill('inexistente');
  await expect(page.locator('.tracker-card')).toHaveCount(0);
 });
+
+test('account export uses current identity and explicit confirmation',async({page})=>{
+ const account={id:'export-user',name:'Pessoa Fictícia',email:'example@example.com'};
+ await page.route('**/api/auth/me',route=>route.fulfill({json:{configured:true,account,pilot:true}}));
+ await page.route('**/api/auth/export',route=>{
+  expect(route.request().headers()['x-careermatch-account']).toBe(account.id);
+  return route.fulfill({json:{schemaVersion:1,profile:account,tracker:{vacancies:[],history:[]},library:[],aiUsage:[],resumeTextExcluded:true}});
+ });
+ await page.goto('/');
+ await page.locator('.sidebar').getByRole('button',{name:'Minha conta'}).click();
+ await expect(page.getByRole('button',{name:'Exportar dados da conta'})).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept());
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Exportar dados da conta'}).click();
+ expect((await download).suggestedFilename()).toBe('careermatch-conta.json');
+ await expect(page.getByText('Arquivo de dados da conta gerado.')).toBeVisible();
+});

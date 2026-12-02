@@ -301,3 +301,23 @@ def update_tracker(request: Request, update: TrackerUpdate):
         if result.rowcount != 1:
             raise HTTPException(409, 'Dados alterados em outra sessão. Recarregue e tente novamente.')
     return {'revision':update.revision+1,'data':update.data.model_dump()}
+
+
+@router.get('/export')
+def export_account(request: Request):
+    """Export user-visible account data only, never authentication material."""
+    from security import public_demo
+    config, account = require_account(request)
+    demo = public_demo()
+    with db_for(config).connect() as db:
+        tracker = db.execute(text('SELECT payload FROM cm_trackers WHERE account_id=:id'), {'id':account['id']}).scalar_one_or_none()
+        query = 'SELECT id,title,created_at,payload FROM cm_library WHERE account_id=:id'
+        if demo:
+            query += " AND kind <> 'resume'"
+        rows = db.execute(text(query+' ORDER BY created_at DESC,id DESC'), {'id':account['id']}).mappings()
+        records = [{'id':r['id'],'title':r['title'],'createdAt':r['created_at'],'payload':json.loads(r['payload'])} for r in rows]
+        usage = db.execute(text('SELECT day,used FROM cm_ai_usage WHERE bucket=:bucket ORDER BY day'),{'bucket':'account:'+account['id']}).mappings()
+        attempts = [dict(r) for r in usage]
+    return {'schemaVersion':1,'exportedAt':int(time.time()),'profile':account,
+            'tracker':json.loads(tracker) if tracker else {'vacancies':[],'history':[]},
+            'library':records,'aiUsage':attempts,'resumeTextExcluded':demo}
