@@ -1,10 +1,10 @@
 import React from 'react';
 import pkg from '../package.json';
-import {Sparkles,LayoutDashboard,Target,Map,ScanText,MessagesSquare,BriefcaseBusiness,BookOpen,UserRound,ShieldCheck,ChevronRight} from 'lucide-react';
+import {Sparkles,LayoutDashboard,Target,Map,ScanText,BriefcaseBusiness,BookOpen,UserRound,ShieldCheck,ChevronRight} from 'lucide-react';
 export const navGroups=[
  {label:'INÍCIO',items:[{id:'home',label:'Visão geral',Icon:LayoutDashboard}]},
  {label:'INTELIGÊNCIA DE CARREIRA',items:[{id:'match',label:'Analisar oportunidade',Icon:Target},{id:'optimizer',label:'Otimizar currículo',Icon:ScanText},{id:'analytics',label:'Comparar vagas',Icon:LayoutDashboard}]},
- {label:'DESENVOLVIMENTO',items:[{id:'roadmap',label:'Plano de carreira',Icon:Map},{id:'coach',label:'Coach de carreira',Icon:Sparkles},{id:'interview',label:'Simular entrevista',Icon:MessagesSquare}]},
+ {label:'DESENVOLVIMENTO',items:[{id:'roadmap',label:'Plano de carreira',Icon:Map},{id:'coach',label:'Coach de carreira',Icon:Sparkles}]},
  {label:'MEU ESPAÇO',items:[{id:'tracker',label:'Minhas candidaturas',Icon:BriefcaseBusiness},{id:'library',label:'Minha biblioteca',Icon:BookOpen},{id:'account',label:'Minha conta',Icon:UserRound}]}
 ] as const;
 export type Page=typeof navGroups[number]['items'][number]['id']|'dashboard-preview';

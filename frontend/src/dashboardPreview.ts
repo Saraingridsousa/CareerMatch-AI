@@ -15,6 +15,5 @@ const records:RecordItem[]=[
  {id:'preview-a2',title:'Automação de processos',createdAt:date-86400,payload:{kind:'analysis',score:80,skills:[{skill:'Python',weight:2,status:'mentioned'},{skill:'Git',weight:2,status:'mentioned'},{skill:'Docker',weight:1,status:'missing'}]}},
  {id:'preview-a3',title:'Business Intelligence',createdAt:date-172800,payload:{kind:'analysis',score:40,skills:[{skill:'Excel',weight:2,status:'mentioned'},{skill:'SQL',weight:2,status:'missing'},{skill:'Power BI',weight:1,status:'learning'}]}},
  {id:'preview-plan',title:'Trilha de SQL',createdAt:date,payload:{kind:'plan',weeks:[1,2,3,4].map(week=>({week,focus:'SQL',hours:5,tasks:['Estudar conceitos','Praticar consultas'],deliverable:'Exercícios documentados'})),completed:['1-0','1-1','2-0']}},
- {id:'preview-interview',title:'Prática de entrevista',createdAt:date,payload:{kind:'interview',questions:6,answered:4,reviewed:3}}
 ];
 export const previewData={tracker,records};

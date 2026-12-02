@@ -35,19 +35,16 @@ test('tracker persists across reload and supports stage changes',async({page})=>
  await expect(page.locator('.tracker-card')).toHaveCount(0);
 });
 
-test('mobile navigation and interview practice',async({page})=>{
+test('mobile navigation and match without interview simulator',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
  await page.getByRole('button',{name:'Explorar demonstração'}).click();
  await page.getByRole('button',{name:'Menu',exact:true}).click();
- await page.locator('.sidebar').getByRole('button',{name:'Simular entrevista'}).click();
- await page.getByRole('button',{name:'Começar simulação'}).click();
- await expect(page.getByText('PERGUNTA 1 DE 6')).toBeVisible();
- await page.getByLabel('Sua resposta (evite nomes, documentos e outros dados pessoais)').fill('Eu usaria uma base fictícia e validaria as consultas com testes.');
- await page.getByRole('button',{name:'Revisar resposta localmente'}).click();
- await expect(page.getByRole('heading',{name:'Feedback de prática'})).toBeVisible();
- await page.getByRole('button',{name:'Próxima'}).click();
- await expect(page.getByText('PERGUNTA 2 DE 6')).toBeVisible();
+ await expect(page.locator('.sidebar').getByRole('button',{name:'Simular entrevista'})).toHaveCount(0);
+ await page.locator('.sidebar').getByRole('button',{name:'Analisar oportunidade'}).click();
+ await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
+ await expect(page.getByText('67%',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Simular entrevista'})).toHaveCount(0);
 });
 
 test('portfolio screenshots for desktop and mobile',async({page})=>{
@@ -112,7 +109,7 @@ test('personal dashboard uses saved records and library supports filtering',asyn
  await page.screenshot({path:'test-results/portfolio-personal-dashboard.png',fullPage:true});
  await page.getByRole('button',{name:'Abrir minha biblioteca'}).click();
  await expect(page.getByRole('heading',{name:'Dados Jr.'})).toBeVisible();
- await page.getByRole('button',{name:'Entrevistas',exact:true}).click();
+ await page.getByRole('button',{name:'Arquivo de prática (legado)',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Prática SQL'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Dados Jr.'})).toHaveCount(0);
 });
