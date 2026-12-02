@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-api.txt httpx
-      - run: python -m unittest -v test_accounts test_library test_quotas
+      - run: python -m unittest -v test_accounts test_library test_quotas test_interview
   frontend:
     runs-on: ubuntu-latest
     defaults:

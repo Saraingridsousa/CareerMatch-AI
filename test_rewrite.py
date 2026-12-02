@@ -3,7 +3,6 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from api import app
 from optimizer import rewrite_excerpt
-from interview import question_for
 
 
 class RewriteTests(unittest.TestCase):
@@ -23,6 +22,3 @@ class RewriteTests(unittest.TestCase):
             self.assertEqual(client.post('/api/optimize/rewrite',json={**data,'consent':True}).status_code,403)
         rewrite.assert_not_called()
 
-    def test_technical_question_specific(self):
-        self.assertIn('JOIN',question_for('technical','SQL'))
-        self.assertIn('duplicados',question_for('technical','Pandas'))

@@ -1,7 +1,7 @@
 # Checklist de publicação — v1.0
 
 ## Preparação
-- [x] Fluxo local: análise, revisão, comparação, coach, entrevistas e tracker.
+- [x] Fluxo local: análise, revisão, comparação, coach e tracker.
 - [x] Blueprint Docker para demonstração pública com recursos de risco desativados.
 - [x] Documentação da arquitetura, limites e privacidade.
 - [x] Testes de regressão e configuração de testes Chromium.
@@ -14,7 +14,7 @@
 - [ ] Inspecionar visualmente capturas.
 - [x] Implementar autenticação Google opcional e tracker sincronizado.
 - [x] Dashboard pessoal, biblioteca opt-in, planos persistentes e importação de visitante.
-- [x] Reescrita assistida de trecho autorizado e perguntas técnicas específicas.
+- [x] Reescrita assistida de trecho autorizado.
 - [ ] Revisar política de privacidade de produção, controles de acesso ao banco, retenção, backups e quotas individuais de IA no PostgreSQL real.
 - [x] Provisionar Neon PostgreSQL 16 Free e credencial de aplicação read/write.
 - [x] Configurar URL do Neon no ambiente privado do Render.
@@ -24,7 +24,10 @@
 - [ ] Validar logout, sincronização entre dois dispositivos e recuperação de registros reais de teste.
 - [x] Implementar mensagem específica para conta não autorizada no piloto.
 - [x] Preparar Gemini restrito ao coach do piloto com quotas visíveis e consentimento.
-- [ ] Configurar chave Gemini Free e testar resposta com dados fictícios.
+- [x] Configurar chave Gemini Free e confirmar resposta real no piloto.
+- [ ] Validar novo cronograma integrado com dados fictícios.
+- [x] Retirar simulador de entrevistas sem excluir histórico de contas.
+- [ ] Validar cadastro com uma segunda conta Google real.
 - [x] Criar serviço Render Free e confirmar status Live da rc.6: https://careermatch-ai-1osl.onrender.com/.
 - [x] Confirmar deploy Live da rc.7 no Render Free.
 - [x] Confirmar status Live da rc.8 no Render Free.
@@ -46,8 +49,8 @@
 Abra a URL fornecida pelo host e confirme:
 1. `/api/health` retorna status ok e `/api/config` informa public_demo true.
 2. A demonstração fictícia gera 67% de cobertura textual.
-3. O editor, comparação, coach local e simulador funcionam sem credenciais.
-4. O upload de PDF e a busca semântica aparecem indisponíveis.
+3. O editor, comparação, coach local funciona sem credenciais.
+4. O upload de PDF é restrito ao piloto autorizado e a busca semântica permanece indisponível.
 5. O Kanban persiste após recarregar; exclusão remove registros.
 6. A interface apresenta aviso de uso de dados fictícios e não oferece Gemini no modo público.
 

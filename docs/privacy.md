@@ -6,8 +6,8 @@ Documento técnico preliminar, não uma política de privacidade publicada nem d
 
 - Visitante: IndexedDB mantém títulos de vagas, empresas, etapas, favoritas e resumos numéricos no navegador. O texto enviado para análise é processado no servidor, não automaticamente persistido.
 - Conta: identificador Google, nome, e-mail verificado, hash de sessão e registros de carreira salvos explicitamente. Não há acesso ao Gmail, Drive ou senha.
-- Biblioteca: análises contêm nomes de competências, estados e pesos; planos contêm atividades e progresso; entrevistas contêm apenas contagens; versões de currículo armazenam texto integral somente com ação explícita no modo completo. O banco não recebe descrições completas de vagas ou respostas de entrevista por esse mecanismo. Evite dados sensíveis nos títulos e textos.
-- IA externa: desativada no modo público. No modo completo, o coach pode enviar competências/estados/tempo; a entrevista, pergunta e resposta selecionadas; a reescrita, trecho escolhido e competência. Cada ação exige consentimento específico e a saída não deve ser tratada como verdade verificada.
+- Biblioteca: análises contêm nomes de competências, estados e pesos; planos contêm atividades e progresso; eventuais registros legados de prática contêm apenas contagens; versões de currículo armazenam texto integral somente com ação explícita no modo completo. O banco não recebe descrições completas de vagas por esse mecanismo. Evite dados sensíveis nos títulos e textos.
+- IA externa: desativada no modo público. No modo completo, o coach pode enviar competências/estados/tempo; a reescrita, trecho escolhido e competência. Cada ação exige consentimento específico e a saída não deve ser tratada como verdade verificada.
 
 ## Controle do usuário
 
@@ -21,7 +21,7 @@ A exportação da conta reúne perfil, candidaturas, biblioteca e contagens de t
 
 Contas hospedadas exigem PostgreSQL e TLS explícito; prefira verificação completa do certificado do banco. O pool limita conexões e SQLAlchemy oculta parâmetros de consulta em erros. Isso não constitui criptografia de conteúdo em repouso nem comprovação de conformidade.
 
-No piloto gratuito do Gemini, somente o complemento do coach pode ser habilitado para contas autorizadas. A revisão de entrevistas e a reescrita externas permanecem bloqueadas na demonstração. O plano gratuito do Google pode utilizar entradas e saídas para aprimorar produtos; utilizar apenas dados fictícios. Nenhum texto de currículo, vaga ou resposta de entrevista é enviado pelo coach.
+No piloto gratuito do Gemini, somente o complemento do coach pode ser habilitado para contas autorizadas. A reescrita externa permanece bloqueada na demonstração. O plano gratuito do Google pode utilizar entradas e saídas para aprimorar produtos; utilizar apenas dados fictícios. Nenhum texto de currículo ou vaga é enviado pelo coach.
 
 A opção CAREERMATCH_PILOT_PDF=1 permite importação de PDF apenas no piloto autenticado: validação antes da leitura do corpo, limite de 5 MB e 30 páginas, extração em subprocesso com prazo de 10 segundos e um processamento por vez. No Linux, também há limites de CPU e memória. O arquivo não é armazenado permanentemente; o multipart pode utilizar arquivo temporário, fechado após a extração. Nenhum envio automático ao Gemini. A demonstração continua destinada a dados fictícios.
 

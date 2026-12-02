@@ -13,7 +13,7 @@ flowchart LR
     API --> Engine["Motor lexical contextual"]
     API --> Review["Revisão de currículo"]
     API --> Analytics["Comparação de vagas"]
-    API --> Coach["Plano e entrevistas locais"]
+    API --> Coach["Plano de carreira local"]
     API -. "Modo completo" .-> PDF["pypdf"]
     API -. "Opcional, local" .-> Embed["Sentence Transformers"]
     API -. "Consentimento + modo completo" .-> Gemini["Gemini"]
@@ -24,7 +24,7 @@ flowchart LR
 - **Motor:** pesos 2 para requisitos e 1 para diferenciais, com evidência textual e estados de cautela.
 - **Embeddings:** similaridade de cosseno opcional; sugestões não alteram o índice. Não há validação de qualidade em dados reais.
 - **IA generativa:** opcional, consentimento por ação, chaves no ambiente do servidor. O plano local permanece disponível.
-- **Persistência:** IndexedDB no perfil do navegador para visitantes; banco SQL isolado por conta autenticada para sincronizar títulos, empresas, etapas, favoritas e resumos numéricos salvos explicitamente; biblioteca SQL de versões opt-in, análise de competências, planos e resumos de entrevistas.
+- **Persistência:** IndexedDB no perfil do navegador para visitantes; banco SQL isolado por conta autenticada para sincronizar títulos, empresas, etapas, favoritas e resumos numéricos salvos explicitamente; biblioteca SQL de versões opt-in, análise de competências, planos e eventuais registros de prática legados.
 - **Implantação:** Docker multi-stage, usuário não root, API e interface na mesma origem. Blueprint Render ativa modo demonstração.
 
 ## Fluxos e endpoints
@@ -38,9 +38,7 @@ flowchart LR
 | POST | /api/optimize | Revisão textual |
 | POST | /api/compare | Até três oportunidades |
 | POST | /api/coach | Plano de quatro semanas |
-| POST | /api/interview | Perguntas de prática |
-| POST | /api/interview/feedback | Feedback local ou opcional Gemini |
-| POST | /api/pdf | Extração de PDF digital (modo completo) |
+| POST | /api/pdf | Extração de PDF digital (piloto autorizado ou modo completo) |
 | POST | /api/semantic | Busca semântica (modo completo) |
 | POST | /api/optimize/rewrite | Sugestão Gemini para trecho autorizado |
 | GET/POST | /api/auth/library | Listar/criar registros privados |
