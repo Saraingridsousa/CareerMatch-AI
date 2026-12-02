@@ -174,3 +174,20 @@ test('account export uses current identity and explicit confirmation',async({pag
  expect((await download).suggestedFilename()).toBe('careermatch-conta.json');
  await expect(page.getByText('Arquivo de dados da conta gerado.')).toBeVisible();
 });
+
+test('visitor dashboard preview is fictitious and does not load private account data',async({page})=>{
+ await page.route('**/api/auth/me',route=>route.fulfill({json:{configured:false,account:null}}));
+ let privateRequests=0;
+ await page.route('**/api/auth/library*',route=>{privateRequests++;return route.abort()});
+ await page.route('**/api/auth/tracker',route=>{privateRequests++;return route.abort()});
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explorar dashboard'}).click();
+ await expect(page.getByRole('heading',{name:'Seu futuro dashboard'})).toBeVisible();
+ await expect(page.getByText('Dados inteiramente fictícios, apenas para visualização.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Cobertura por oportunidade'})).toBeVisible();
+ await expect(page.getByLabel('Cobertura de Dados Jr.')).toHaveAttribute('value','67');
+ await page.screenshot({path:'test-results/portfolio-dashboard-preview.png',fullPage:true});
+ expect(privateRequests).toBe(0);
+ await page.getByRole('button',{name:'Voltar ao início'}).click();
+ await expect(page.getByRole('button',{name:'Explorar demonstração'})).toBeVisible();
+});

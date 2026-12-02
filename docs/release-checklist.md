@@ -9,16 +9,19 @@
 - [x] Navegação agrupada, tema persistente, dashboard com gráficos de dados salvos e feedback de ações (rc.6).
 - [x] Implementar quotas SQL diárias por conta e globais, além do limite por processo.
 - [x] Validar CI e geração de capturas da rc.6.
-- [ ] Inspecionar visualmente capturas e validar CI da rc.7.
+- [x] Validar CI da rc.7 (Python, PostgreSQL 16 e navegador).
+- [ ] Inspecionar visualmente capturas; validar CI da rc.8.
 - [x] Implementar autenticação Google opcional e tracker sincronizado.
 - [x] Dashboard pessoal, biblioteca opt-in, planos persistentes e importação de visitante.
 - [x] Reescrita assistida de trecho autorizado e perguntas técnicas específicas.
 - [ ] Revisar política de privacidade de produção, controles de acesso ao banco, retenção, backups e quotas individuais de IA no PostgreSQL real.
 - [ ] Configurar credenciais OAuth e banco SQL persistente; validar Google real, revogação e sincronização em dois dispositivos.
 - [x] Criar serviço Render Free e confirmar status Live da rc.6: https://careermatch-ai-1osl.onrender.com/.
-- [ ] Confirmar atualização da rc.7, HTTPS e limites de recursos.
+- [x] Confirmar deploy Live da rc.7 no Render Free.
+- [ ] Confirmar atualização da rc.8, HTTPS e limites de recursos.
 - [x] Implementar proteção de requisições públicas e prazo total de upload.
-- [x] Adicionar job PostgreSQL 16 descartável ao CI; validar execução da rc.7.
+- [x] Validar job PostgreSQL 16 descartável da rc.7.
+- [x] Implementar piloto de contas restrito, exportação da conta e prévia fictícia do dashboard.
 - [x] Adicionar busca, edição de candidaturas e importação validada de backup.
 - [ ] Testar URL pública com o exemplo fictício e conferir bloqueio dos endpoints restritos.
 - [ ] Inspecionar screenshots desktop/mobile e revisar acessibilidade.

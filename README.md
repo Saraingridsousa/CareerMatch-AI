@@ -2,7 +2,7 @@
 
 > Seu próximo passo começa aqui.
 
-**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.7), em português.
+**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.8), em português.
 
 [![CareerMatch CI](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
@@ -53,7 +53,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, validação real de autenticação Google e preparação de publicação.
 
-## Interface React + FastAPI (v1.0.0-rc.7)
+## Interface React + FastAPI (v1.0.0-rc.8)
 
 Em dois terminais, na raiz do projeto:
 
@@ -124,3 +124,7 @@ GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegado
 ## Smoke test da demonstração publicada
 
 Em GitHub Actions, selecione **Smoke test public demo** e execute manualmente (`Run workflow`). O teste utiliza dados fictícios, verifica HTTPS, HTML, saúde, configuração, índice de 67% e bloqueio de PDF/embeddings/Gemini. Não modifica contas, banco, configuração ou faturamento. Não é executado periodicamente.
+
+### Prévia do dashboard e piloto de contas (rc.8)
+
+A página inicial inclui **Explorar dashboard**, uma prévia explicitamente fictícia, sem login, sem acesso a registros privados e sem persistência. O painel da conta real permanece separado. Contas HTTPS exigem ativação explícita (`CAREERMATCH_ACCOUNT_MODE=pilot` com lista de e-mails autorizados, ou `open` após revisão). A página Minha conta permite exportar perfil, tracker, biblioteca e contagens de IA, com confirmação. O modo demonstração exclui textos de currículo do export. Nenhuma credencial real foi configurada.
