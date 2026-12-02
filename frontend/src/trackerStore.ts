@@ -35,3 +35,25 @@ export async function changeTracker(change:(data:TrackerData)=>TrackerData):Prom
  })}finally{db.close()}
 }
 export const newId=()=>globalThis.crypto?.randomUUID?.()??Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+
+export function mergeTracker(old:TrackerData,incoming:TrackerData):TrackerData{
+ const merge=<T extends {id:string}>(a:T[],b:T[])=>{const ids=new Set(a.map(x=>x.id));return [...a,...b.filter(x=>!ids.has(x.id))]};
+ const vacancies=merge(old.vacancies,incoming.vacancies),history=merge(old.history,incoming.history);
+ if(vacancies.length>200||history.length>200)throw Error('Limite de 200 registros por categoria.');
+ return {vacancies,history}
+}
+// Reconstruct known fields only. Never accept arbitrary additional data or HTML.
+export function parseTracker(raw:string):TrackerData{
+ const input:unknown=JSON.parse(raw);
+ const fail=()=>{throw Error('Arquivo de backup inválido ou incompatível.')};
+ const obj=(x:unknown):Record<string,unknown>=>{if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Registro inválido.');return x as Record<string,unknown>};
+ const str=(x:unknown,max:number,min=0):string=>{if(typeof x!=='string'||x.length>max||x.trim().length<min)throw Error('Campo de texto inválido.');return x};
+ const int=(x:unknown,max:number):number=>{if(typeof x!=='number'||!Number.isInteger(x)||x<0||x>max)throw Error('Número inválido.');return x};
+ const date=(x:unknown)=>{const s=str(x,40,1);if(!Number.isFinite(Date.parse(s)))throw Error('Data inválida.');return s};
+ const root=obj(input);
+ if(!Array.isArray(root.vacancies)||!Array.isArray(root.history)||root.vacancies.length>200||root.history.length>200)return fail() as never;
+ const vacancies:Vacancy[]=root.vacancies.map(item=>{const r=obj(item);const stage=str(r.stage,20) as Stage;if(!stages.includes(stage)||typeof r.favorite!=='boolean')return fail() as never;return {id:str(r.id,100,1),title:str(r.title,100,1),company:str(r.company,100),stage,favorite:r.favorite,createdAt:date(r.createdAt),updatedAt:date(r.updatedAt)}});
+ const history:Snapshot[]=root.history.map(item=>{const r=obj(item);return {id:str(r.id,100,1),title:str(r.title,100,1),score:r.score===null?null:int(r.score,100),required:int(r.required,200),optional:int(r.optional,200),matched:int(r.matched,200),createdAt:date(r.createdAt)}});
+ for(const items of [vacancies,history])if(new Set(items.map(x=>x.id)).size!==items.length)throw Error('O backup possui registros duplicados.');
+ return {vacancies,history}
+}

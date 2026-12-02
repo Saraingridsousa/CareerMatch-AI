@@ -135,3 +135,25 @@ test('mobile navigation closes with Escape and theme persists',async({page})=>{
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.screenshot({path:'test-results/portfolio-account-mobile.png',fullPage:true});
 });
+
+test('tracker imports a backup without duplicating IDs and supports editing and search',async({page})=>{
+ await page.route('**/api/auth/me',route=>route.fulfill({json:{configured:false,account:null}}));
+ await page.goto('/');
+ await page.locator('.sidebar').getByRole('button',{name:'Minhas candidaturas'}).click();
+ await expect(page.getByRole('button',{name:'Importar backup'})).toBeVisible();
+ const data={vacancies:[{id:'backup-one',title:'Analista de Dados',company:'Empresa fictícia',stage:'saved',favorite:false,createdAt:'2026-01-01T10:00:00Z',updatedAt:'2026-01-01T10:00:00Z'}],history:[]};
+ for(let i=0;i<2;i++){
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByLabel('Arquivo de backup').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  await expect(page.locator('.tracker-card')).toHaveCount(1);
+  await expect(page.getByText('Alterações salvas.',{exact:true})).toBeVisible();
+ }
+ await page.locator('.tracker-card').getByRole('button',{name:'Editar vaga'}).click();
+ await page.getByLabel('Editar cargo').fill('Analista de Automação');
+ await page.getByRole('button',{name:'Salvar edição'}).click();
+ await expect(page.locator('.tracker-card').getByText('Analista de Automação')).toBeVisible();
+ await page.getByLabel('Buscar oportunidade').fill('automacao');
+ await expect(page.locator('.tracker-card')).toHaveCount(1);
+ await page.getByLabel('Buscar oportunidade').fill('inexistente');
+ await expect(page.locator('.tracker-card')).toHaveCount(0);
+});

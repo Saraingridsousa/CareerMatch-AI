@@ -35,3 +35,5 @@
 /* Printing should contain only the chosen resume, not account or demo notices. */
 @media print{body:has(.print-resume) .app .skip-link,body:has(.print-resume) .app .nav-backdrop,body:has(.print-resume) .content>*:not(.optimizer-page){display:none!important}}
 @media(max-width:420px){.account-layout{gap:12px}.dashboard-stat{padding:14px}.dashboard-stat strong{font-size:24px}.account-benefits h2{font-size:21px}.account-panel .actions{flex-direction:column}.stage-distribution{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.tracker-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.tracker-search label{display:flex;align-items:center;gap:7px}.tracker-search .field{flex:1;min-width:150px;margin:0}.tracker-search .muted{font-size:12px}.tracker-edit{padding:10px 0}.tracker-card>label{display:block;margin-top:12px}.tracker-edit .actions{gap:5px;flex-wrap:wrap}.tracker-edit .actions button{font-size:12px;padding:8px}.tracker-edit .field{margin-bottom:8px}
