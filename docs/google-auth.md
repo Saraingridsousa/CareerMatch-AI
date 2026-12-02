@@ -7,7 +7,7 @@ A autenticação é opcional. Sem configuração completa, a aplicação permite
 Crie um projeto ou use um projeto próprio no [Google Cloud Console](https://console.cloud.google.com/auth/overview). Configure a tela de consentimento/branding e a audiência. Crie um cliente OAuth do tipo **Web application**. Cadastre exatamente a URI de redirecionamento:
 
 - Desenvolvimento: `http://localhost:8000/api/auth/callback`
-- Hospedagem: `https://SEU-DOMINIO/api/auth/callback` (substitua pelo domínio real)
+- Hospedagem: `https://careermatch-ai-1osl.onrender.com/api/auth/callback` (demonstração atual; não habilite contas reais sem revisar os controles e a política de privacidade)
 
 Durante testes, adicione as contas de teste autorizadas conforme a audiência configurada. Revise a política de privacidade e os requisitos do Google antes de tornar o app disponível a todos.
 
@@ -43,3 +43,7 @@ Valide login/cancelamento/logout/exclusão, sessão expirada, dois usuários e d
 ## 6. Quotas de IA (modo completo)
 
 Com a autenticação configurada, o Gemini exige conta válida, origem da aplicação e identidade da sessão. O banco registra tentativas diárias por conta e globalmente (padrões 10 e 100, dia UTC), sem armazenar o prompt. Configure `CAREERMATCH_REQUIRE_AI_ACCOUNT=1` em um serviço hospedado de modo completo; isso bloqueia chamadas de IA caso a configuração de login esteja incompleta. `CAREERMATCH_PUBLIC_DEMO=1` bloqueia Gemini independentemente da conta. O modo de desenvolvimento sem login usa apenas a proteção por processo. Validar PostgreSQL e o orçamento do provedor antes da publicação.
+
+### Validação sem custos de hospedagem de banco
+
+O job PostgreSQL do GitHub Actions usa um contêiner descartável, credenciais fictícias e schemas exclusivos por teste. Ele testa o SQL da biblioteca, sessões e quotas, não o Google real nem backups e TLS de produção. Não use um PostgreSQL de produção para `CAREERMATCH_TEST_POSTGRES_URL`: os testes criam e removem schemas próprios. O serviço Render Free continua sem banco de produção.

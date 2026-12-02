@@ -2,7 +2,7 @@
 
 > Seu próximo passo começa aqui.
 
-**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.6), em português.
+**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.7), em português.
 
 [![CareerMatch CI](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
@@ -10,7 +10,7 @@
 
 CareerMatch AI ajuda a interpretar requisitos de vagas, reconhecer evidências em currículos e planejar o desenvolvimento de competências. O projeto combina Python, processamento de linguagem natural, FastAPI, React e TypeScript; os modelos de IA são opcionais.
 
-**Demonstração:** preparada para hospedagem, ainda sem URL pública confirmada. Use o botão *Explorar demonstração* para carregar o currículo e a vaga fictícios. O fluxo de exemplo produz índice ponderado de 67%, que não é uma probabilidade de contratação.
+**[Demonstração pública](https://careermatch-ai-1osl.onrender.com/)** — Render Free, modo demonstração. O serviço pode entrar em repouso por inatividade. Use apenas dados fictícios. Use o botão *Explorar demonstração* para carregar o currículo e a vaga fictícios. O fluxo de exemplo produz índice ponderado de 67%, que não é uma probabilidade de contratação.
 
 [Arquitetura e endpoints](docs/architecture.md) · [Checklist de release](docs/release-checklist.md) · [Histórico de CI e screenshots](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
@@ -53,7 +53,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, validação real de autenticação Google e preparação de publicação.
 
-## Interface React + FastAPI (v1.0.0-rc.6)
+## Interface React + FastAPI (v1.0.0-rc.7)
 
 Em dois terminais, na raiz do projeto:
 
@@ -72,7 +72,7 @@ Abra http://localhost:5173. A API é encaminhada pelo proxy Vite. A interface in
 
 ## Career Tracker
 
-Abra **Minhas candidaturas** para cadastrar vagas, favoritar e mover cartões entre etapas por arraste ou seletor. Salve explicitamente um resumo numérico da análise atual. IndexedDB mantém os registros de visitantes no perfil do navegador. Com login Google configurado, os registros da conta são sincronizados em banco SQL; os dados do visitante não são migrados automaticamente; não guarda textos de currículos, descrições nem respostas. Até 200 vagas e 200 resumos. Exporte JSON ou apague os registros pela interface. Não use títulos com informações sensíveis; dados locais não são criptografados pela aplicação.
+Abra **Minhas candidaturas** para cadastrar vagas, favoritar e mover cartões entre etapas por arraste ou seletor. Salve explicitamente um resumo numérico da análise atual. IndexedDB mantém os registros de visitantes no perfil do navegador. Com login Google configurado, os registros da conta são sincronizados em banco SQL; os dados do visitante não são migrados automaticamente; não guarda textos de currículos, descrições nem respostas. Até 200 vagas e 200 resumos. Busque por cargo/empresa, edite os títulos e empresas, exporte JSON ou importe um backup validado (até 500 KB). A importação preserva registros existentes com o mesmo ID; não restaura currículos, planos ou respostas. Apague os registros pela interface. Não use títulos com informações sensíveis; dados locais não são criptografados pela aplicação.
 
 ## Conta Google (opcional)
 
@@ -114,9 +114,13 @@ O modelo é carregado apenas de arquivos locais, com código remoto desativado. 
 
 ## Publicação e operação
 
-A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, mantenha Gemini e embeddings desconfigurados. Antes de expor modo completo, valide autenticação, quotas compartilhadas, isolamento de PDF e proteção do banco. O Kanban funciona localmente por navegador, sem cadastro, ou em banco SQL se o login Google estiver configurado. A implantação pública não é executada pelo CI atual. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
+A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, mantenha Gemini e embeddings desconfigurados. Antes de expor modo completo, valide autenticação, quotas compartilhadas, isolamento de PDF e proteção do banco. O Kanban funciona localmente por navegador, sem cadastro, ou em banco SQL se o login Google estiver configurado. O serviço de demonstração foi criado no Render com deploy automático da branch main; GitHub Actions valida o código, não hospeda a API. Confira o status no Render após um push. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
 
-O Blueprint ativa `CAREERMATCH_PUBLIC_DEMO=1`: PDF, embeddings e Gemini são bloqueados no servidor, independentemente das chaves configuradas. A interface orienta o uso de dados fictícios. Análise textual, revisão, comparação, plano local, entrevista local e tracker continuam disponíveis. Para testar localmente este modo, execute `docker run --rm -p 8000:8000 -e CAREERMATCH_PUBLIC_DEMO=1 careermatch`. O modo completo permanece disponível localmente sem essa variável.
+O Blueprint ativa `CAREERMATCH_PUBLIC_DEMO=1`: PDF, embeddings e Gemini são bloqueados no servidor, independentemente das chaves configuradas. A interface orienta o uso de dados fictícios. Análise textual, revisão, comparação, plano local, entrevista local e tracker continuam disponíveis. Para testar localmente este modo, execute `docker run --rm -p 8000:8000 -e CAREERMATCH_PUBLIC_DEMO=1 careermatch`. O modo completo permanece disponível localmente sem essa variável. Na demo, o servidor limita a 120 requisições de processamento por minuto por processo e aplica um prazo total de 25 segundos de recebimento do corpo. Não é uma proteção completa contra abuso distribuído.
 
 ## CI
-GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegador Chromium via Playwright. Os testes de conta simulam a identidade Google e usam banco SQLite temporário; o teste de interface sincronizada simula a API. As capturas de tela desktop e mobile do exemplo fictício são exportadas como artefato `portfolio-screenshots` nas execuções do workflow. Para rodar os testes de navegador, instale as dependências Python, execute `npm install`, `npm run build` e `npx playwright install chromium` em `frontend`, depois `npm run test:e2e`. O Playwright inicia a API local com o build React. Para executar testes API localmente, instale também httpx.
+GitHub Actions executa testes Python, build TypeScript/Vite e testes de navegador Chromium via Playwright. Os testes de conta simulam a identidade Google e usam SQLite temporário. Um job adicional executa os testes de conta, biblioteca e quotas contra um PostgreSQL 16 descartável no CI; não é o banco de produção.  o teste de interface sincronizada simula a API. As capturas de tela desktop e mobile do exemplo fictício são exportadas como artefato `portfolio-screenshots` nas execuções do workflow. Para rodar os testes de navegador, instale as dependências Python, execute `npm install`, `npm run build` e `npx playwright install chromium` em `frontend`, depois `npm run test:e2e`. O Playwright inicia a API local com o build React. Para executar testes API localmente, instale também httpx.
+
+## Smoke test da demonstração publicada
+
+Em GitHub Actions, selecione **Smoke test public demo** e execute manualmente (`Run workflow`). O teste utiliza dados fictícios, verifica HTTPS, HTML, saúde, configuração, índice de 67% e bloqueio de PDF/embeddings/Gemini. Não modifica contas, banco, configuração ou faturamento. Não é executado periodicamente.
