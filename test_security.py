@@ -39,3 +39,18 @@ class SecurityTests(unittest.TestCase):
             'cv': 'Python', 'job': 'SQL', 'use_ai': True, 'consent': True})
         self.assertEqual(response.status_code, 429)
         plan.assert_not_called()
+
+    @patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'1'})
+    @patch('security.demo_budget.allow',return_value=False)
+    def test_demo_budget_does_not_block_health_or_read_only_status(self,allow):
+        result=self.client.post('/api/analyze',json={'cv':'Python','job':'SQL'})
+        self.assertEqual(result.status_code,429)
+        self.assertEqual(result.headers['retry-after'],'60')
+        self.assertEqual(self.client.get('/api/health').status_code,200)
+        self.assertEqual(self.client.get('/api/config').status_code,200)
+        self.assertEqual(self.client.post('/api/semantic',json={'cv':'Python','job':'SQL'}).status_code,403)
+
+    @patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'0'})
+    @patch('security.BODY_DEADLINE',0)
+    def test_total_body_deadline(self):
+        self.assertEqual(self.client.post('/api/analyze',json={'cv':'Python','job':'SQL'}).status_code,408)

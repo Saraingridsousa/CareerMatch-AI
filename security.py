@@ -13,6 +13,8 @@ def public_demo():
 
 MAX_BODY = 6_000_000
 JSON_LIMIT = 1_000_000
+BODY_DEADLINE = 25
+DEMO_WORK_PATHS = frozenset(('/api/analyze','/api/compare','/api/optimize','/api/coach','/api/interview','/api/interview/feedback'))
 
 
 class SafetyMiddleware:
@@ -47,6 +49,9 @@ class SafetyMiddleware:
         if public_demo() and path in ('/api/pdf', '/api/semantic'):
             return await JSONResponse({'detail': 'Recurso indisponível na demonstração pública. Use a versão local.'}, status_code=403)(scope, receive, protected_send)
 
+        if public_demo() and scope.get('method') == 'POST' and path in DEMO_WORK_PATHS and not demo_budget.allow():
+            return await JSONResponse({'detail':'A demonstração atingiu o limite temporário de requisições. Tente novamente em instantes.'},status_code=429,headers={'Retry-After':'60'})(scope,receive,protected_send)
+
         if is_api and scope.get('method') in ('POST', 'PUT', 'PATCH'):
             limit = MAX_BODY if path == '/api/pdf' else JSON_LIMIT
             headers = dict(scope.get('headers', []))
@@ -57,9 +62,13 @@ class SafetyMiddleware:
             if declared < 0 or declared > limit:
                 return await JSONResponse({'detail': 'Requisição muito grande.'}, status_code=413)(scope, receive, protected_send)
             data = bytearray()
+            deadline = time.monotonic() + BODY_DEADLINE
             while True:
                 try:
-                    message = await asyncio.wait_for(receive(), timeout=20)
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise asyncio.TimeoutError
+                    message = await asyncio.wait_for(receive(), timeout=min(20,remaining))
                 except asyncio.TimeoutError:
                     return await JSONResponse({'detail': 'Tempo de envio excedido.'}, status_code=408)(scope, receive, protected_send)
                 if message['type'] == 'http.disconnect':
@@ -104,3 +113,6 @@ class ProviderBudget:
 
 
 provider_budget = ProviderBudget()
+# Bounded process-wide budget for a small public demo, not an individual-user quota.
+# Avoid untrusted forwarded IP headers and unbounded per-address maps.
+demo_budget = ProviderBudget(limit=120, window=60)
