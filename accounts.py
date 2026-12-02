@@ -50,6 +50,7 @@ def database(url):
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_sessions (token_hash VARCHAR(64) PRIMARY KEY, account_id VARCHAR(64) NOT NULL REFERENCES cm_accounts(id) ON DELETE CASCADE, expires BIGINT NOT NULL)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_trackers (account_id VARCHAR(64) PRIMARY KEY REFERENCES cm_accounts(id) ON DELETE CASCADE, revision INTEGER NOT NULL, payload TEXT NOT NULL)'))
         db.execute(text('CREATE TABLE IF NOT EXISTS cm_library (account_id VARCHAR(64) NOT NULL REFERENCES cm_accounts(id) ON DELETE CASCADE, id VARCHAR(64) NOT NULL, kind VARCHAR(20) NOT NULL, title VARCHAR(100) NOT NULL, created_at BIGINT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(account_id,id))'))
+        db.execute(text('CREATE TABLE IF NOT EXISTS cm_ai_usage (bucket VARCHAR(100) NOT NULL, day BIGINT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(bucket,day))'))
     return engine
 
 
@@ -208,6 +209,7 @@ def delete_account(request: Request):
         db.execute(text('DELETE FROM cm_sessions WHERE account_id=:id'), {'id':account['id']})
         db.execute(text('DELETE FROM cm_trackers WHERE account_id=:id'), {'id':account['id']})
         db.execute(text('DELETE FROM cm_library WHERE account_id=:id'), {'id':account['id']})
+        db.execute(text('DELETE FROM cm_ai_usage WHERE bucket=:bucket'), {'bucket':'account:'+account['id']})
         db.execute(text('DELETE FROM cm_accounts WHERE id=:id'), {'id':account['id']})
     response = JSONResponse({'ok':True})
     response.delete_cookie(SESSION_COOKIE, **cookie_options(config))

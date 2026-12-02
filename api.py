@@ -1,6 +1,6 @@
 from io import BytesIO
 from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from security import SafetyMiddleware, provider_budget, public_demo
@@ -19,7 +19,8 @@ import os, json
 
 app = FastAPI(title="CareerMatch AI")
 app.add_middleware(SafetyMiddleware)
-from accounts import router as accounts_router
+from accounts import router as accounts_router, settings, current_account
+from quotas import auth_required, reserve
 app.include_router(accounts_router)
 from library import router as library_router
 app.include_router(library_router)
@@ -31,11 +32,24 @@ async def validation_error(request, exc):
     return JSONResponse(status_code=422, content={"detail": "Dados inválidos. Confira os campos e limites."})
 
 
-def check_ai_budget(use_ai):
-    if use_ai and public_demo():
+def check_ai_budget(use_ai, request):
+    if not use_ai:
+        return
+    if public_demo():
         raise HTTPException(403, 'IA externa desativada na demonstração pública.')
-    if use_ai and configured() and not provider_budget.allow():
+    if not configured():
+        return
+    # Local-only mode without configured auth retains the process-wide budget.
+    if auth_required():
+        config = settings()
+        if not config:
+            raise HTTPException(503, 'Autenticação necessária para IA não configurada.')
+        if not current_account(request, config):
+            raise HTTPException(401, 'Entre em sua conta para utilizar IA externa.')
+    if not provider_budget.allow():
         raise HTTPException(429, "Limite temporário de IA atingido. Use o modo local.")
+    if auth_required():
+        reserve(request)
 
 
 
@@ -67,17 +81,20 @@ class CoachInput(AnalysisInput):
 
 
 @app.get("/api/ai/status")
-def ai_status():
-    return {"configured": not public_demo() and configured()}
+def ai_status(request: Request):
+    config = settings()
+    required = auth_required()
+    allowed = not required or (config is not None and current_account(request, config) is not None)
+    return {'configured': bool(not public_demo() and configured() and allowed), 'requires_account': required}
 
 
 @app.post("/api/coach")
-def coach(data: CoachInput):
+def coach(data: CoachInput, request: Request):
     if not data.cv.strip() or not data.job.strip():
         raise HTTPException(422, "Preencha os dois campos.")
     if data.use_ai and not data.consent:
         raise HTTPException(422, "Autorize o envio de competências ao Gemini.")
-    check_ai_budget(data.use_ai)
+    check_ai_budget(data.use_ai, request)
     return build_plan(data.cv, data.job, data.hours, data.use_ai)
 
 
@@ -97,12 +114,12 @@ def interview_questions(data: AnalysisInput):
 
 
 @app.post("/api/interview/feedback")
-def interview_feedback(data: InterviewFeedbackInput):
+def interview_feedback(data: InterviewFeedbackInput, request: Request):
     if not data.answer.strip():
         raise HTTPException(422, "Preencha sua resposta.")
     if data.use_ai and not data.consent:
         raise HTTPException(422, "Autorize o envio da resposta ao Gemini.")
-    check_ai_budget(data.use_ai)
+    check_ai_budget(data.use_ai, request)
     try:
         return feedback(data.kind, data.skill, data.answer, data.use_ai)
     except ValueError as exc:
@@ -137,10 +154,10 @@ class RewriteInput(BaseModel):
 
 
 @app.post("/api/optimize/rewrite")
-def rewrite(data: RewriteInput):
+def rewrite(data: RewriteInput, request: Request):
     if not data.consent:
         raise HTTPException(422, 'Autorize o envio do trecho selecionado.')
-    check_ai_budget(True)
+    check_ai_budget(True, request)
     try:
         return {'suggestion':rewrite_excerpt(data.excerpt,data.skill),
                 'note':'Sugestão de IA. Confira cada fato e edite manualmente; nada foi alterado.'}
