@@ -1,12 +1,11 @@
-from io import BytesIO
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
-from security import SafetyMiddleware, provider_budget, public_demo
+from security import SafetyMiddleware, provider_budget, public_demo, pilot_pdf_enabled
+from pdf_extract import extract_pdf
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from pypdf import PdfReader
 from engine import analyze
 from optimizer import review_resume, rewrite_excerpt
 from ai_service import AIUnavailable
@@ -168,7 +167,7 @@ def interview_feedback(data: InterviewFeedbackInput, request: Request):
 
 @app.get("/api/config")
 def app_config():
-    return {"public_demo": public_demo()}
+    return {"public_demo": public_demo(), "pilot_pdf": pilot_pdf_enabled()}
 
 
 @app.get("/api/health")
@@ -227,18 +226,14 @@ def semantic_match(data: AnalysisInput):
 @app.post("/api/pdf")
 async def pdf(file: UploadFile = File(...)):
     try:
-        raw=await file.read(5_000_001)
-        if len(raw)>5_000_000: raise HTTPException(413,"Limite de 5 MB.")
-        if not raw.startswith(b"%PDF-"): raise HTTPException(422,"PDF inválido.")
-        reader=PdfReader(BytesIO(raw))
-        if reader.is_encrypted: raise HTTPException(422,"PDF protegido por senha não suportado.")
-        if len(reader.pages)>30: raise HTTPException(422,"Limite de 30 páginas.")
-        text="\n".join(p.extract_text() or "" for p in reader.pages).strip()
-        if not text: raise HTTPException(422,"PDF sem texto extraível. Cole o texto manualmente.")
-        return {"text":text[:30000]}
-    except HTTPException: raise
-    except Exception: raise HTTPException(422,"Não foi possível extrair o texto.")
-    finally: await file.close()
+        raw = await file.read(5_000_001)
+        if len(raw)>5_000_000:
+            raise HTTPException(413,"Limite de 5 MB.")
+        if not raw.startswith(b"%PDF-"):
+            raise HTTPException(422,"PDF inválido.")
+        return {"text":await run_in_threadpool(extract_pdf, raw)}
+    finally:
+        await file.close()
 
 dist=Path(__file__).parent/"frontend"/"dist"
 if dist.exists():

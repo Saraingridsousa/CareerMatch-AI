@@ -11,6 +11,26 @@ def public_demo():
     return os.getenv('CAREERMATCH_PUBLIC_DEMO', '').strip().lower() in ('1', 'true', 'yes')
 
 
+def pilot_pdf_enabled():
+    return public_demo() and os.getenv('CAREERMATCH_PILOT_PDF','0') == '1'
+
+
+def authorize_pdf(scope):
+    # Import lazily to avoid a module cycle. Check before reading any upload body.
+    from accounts import settings, current_account, account_guard, mutation_guard
+    from starlette.requests import Request
+    from fastapi import HTTPException
+    config = settings()
+    if not pilot_pdf_enabled() or not config or config['ACCOUNT_MODE'] != 'pilot':
+        raise HTTPException(403, 'Importação de PDF restrita ao piloto.')
+    request = Request(scope)
+    account = current_account(request, config)
+    if not account:
+        raise HTTPException(403, 'Entre com uma conta autorizada para importar PDF.')
+    account_guard(request, account)
+    mutation_guard(request, config)
+
+
 MAX_BODY = 6_000_000
 JSON_LIMIT = 1_000_000
 BODY_DEADLINE = 25
@@ -49,8 +69,18 @@ class SafetyMiddleware:
         if scope.get('method') == 'GET' and path in ('/api/auth/google','/api/auth/callback') and not auth_budget.allow():
             return await JSONResponse({'detail':'Muitas tentativas de login. Tente novamente em instantes.'},status_code=429,headers={'Retry-After':'60'})(scope,receive,protected_send)
 
-        if public_demo() and path in ('/api/pdf', '/api/semantic'):
+        if public_demo() and path == '/api/semantic':
             return await JSONResponse({'detail': 'Recurso indisponível na demonstração pública. Use a versão local.'}, status_code=403)(scope, receive, protected_send)
+
+        if public_demo() and path == '/api/pdf':
+            from fastapi import HTTPException
+            from starlette.concurrency import run_in_threadpool
+            try:
+                await run_in_threadpool(authorize_pdf, scope)
+            except HTTPException as exc:
+                return await JSONResponse({'detail':exc.detail},status_code=exc.status_code)(scope,receive,protected_send)
+            except Exception:
+                return await JSONResponse({'detail':'Importação temporariamente indisponível.'},status_code=503)(scope,receive,protected_send)
 
         if public_demo() and scope.get('method') == 'POST' and path in DEMO_WORK_PATHS and not demo_budget.allow():
             return await JSONResponse({'detail':'A demonstração atingiu o limite temporário de requisições. Tente novamente em instantes.'},status_code=429,headers={'Retry-After':'60'})(scope,receive,protected_send)

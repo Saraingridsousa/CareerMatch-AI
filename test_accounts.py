@@ -213,3 +213,33 @@ class AccountTests(unittest.TestCase):
             result=self.client.get('/api/auth/callback',params={'code':'x'*4097,'state':'x'},follow_redirects=False)
             self.assertIn('login=failed',result.headers['location'])
             exchange.assert_not_called()
+
+    @patch.dict('os.environ',{'CAREERMATCH_PUBLIC_DEMO':'1','CAREERMATCH_ACCOUNT_MODE':'pilot','CAREERMATCH_PILOT_EMAILS':'test@example.com','CAREERMATCH_PILOT_PDF':'1'})
+    def test_pdf_pilot_upload(self):
+        from io import BytesIO
+        from pypdf import PdfWriter
+        from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
+        writer = PdfWriter()
+        page = writer.add_blank_page(width=300,height=200)
+        font = DictionaryObject({NameObject('/Type'):NameObject('/Font'),NameObject('/Subtype'):NameObject('/Type1'),NameObject('/BaseFont'):NameObject('/Helvetica')})
+        page[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'):DictionaryObject({NameObject('/F1'):writer._add_object(font)})})
+        stream = DecodedStreamObject()
+        stream.set_data(b'BT /F1 12 Tf 20 100 Td (Python SQL) Tj ET')
+        page[NameObject('/Contents')] = writer._add_object(stream)
+        buffer = BytesIO()
+        writer.write(buffer)
+        files = {'file':('ficticio.pdf',buffer.getvalue(),'application/pdf')}
+        self.assertEqual(self.client.post('/api/pdf',files=files).status_code,403)
+        account=self.login()
+        headers={'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':account['id']}
+        self.assertEqual(self.client.post('/api/pdf',files=files).status_code,409)
+        response=self.client.post('/api/pdf',files=files,headers=headers)
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertIn('Python SQL',response.json()['text'])
+        self.assertEqual(response.headers['cache-control'],'no-store')
+        self.assertEqual(self.client.post('/api/pdf',files={'file':('bad.pdf',b'bad','application/pdf')},headers=headers).status_code,422)
+        self.assertEqual(self.client.post('/api/pdf',files={'file':('big.pdf',b'%PDF-'+b'x'*5000000,'application/pdf')},headers=headers).status_code,413)
+        with patch.dict('os.environ',{'CAREERMATCH_PILOT_PDF':'0'}):
+            self.assertEqual(self.client.post('/api/pdf',files=files,headers=headers).status_code,403)
+        with patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'open'}):
+            self.assertEqual(self.client.post('/api/pdf',files=files,headers=headers).status_code,403)
