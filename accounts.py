@@ -104,6 +104,21 @@ def db_for(config):
     return database(url, initialize)
 
 
+def verify_preprovisioned_database():
+    """Read-only startup probe. Never log the URI or database exceptions."""
+    url = os.getenv('CAREERMATCH_DATABASE_URL', '').strip()
+    if not url or os.getenv('CAREERMATCH_DB_INITIALIZE','1').strip() != '0':
+        raise RuntimeError('Preprovisioned database required')
+    engine = db_for({'CAREERMATCH_DATABASE_URL':url})
+    with engine.connect() as db:
+        db.execute(text('SELECT 1'))
+        for table in ('cm_accounts','cm_sessions','cm_trackers','cm_library','cm_ai_usage'):
+            db.execute(text('SELECT 1 FROM '+table+' LIMIT 0'))
+        if engine.dialect.name == 'postgresql':
+            if db.execute(text("SELECT pg_has_role(current_user,'neon_superuser','MEMBER')")).scalar_one() if db.execute(text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='neon_superuser')")).scalar_one() else False:
+                raise RuntimeError('Runtime role must not be administrative')
+
+
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 

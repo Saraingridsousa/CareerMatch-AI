@@ -59,3 +59,7 @@ O PostgreSQL Free do Render expira após 30 dias; não é adequado para guardar 
 ### Privilégios mínimos no Neon
 
 O projeto dedicado CareerMatch AI usa PostgreSQL 16 e um usuário de aplicação read/write, sem associação a neon_superuser. O esquema é provisionado separadamente pelo proprietário. Configure CAREERMATCH_DB_INITIALIZE=0 para verificar as cinco tabelas existentes sem executar DDL. Alterações futuras de esquema devem ser aplicadas pelo proprietário antes do deploy. Não use a credencial administrativa na aplicação. A configuração do banco não ativa login: mantenha CAREERMATCH_ACCOUNT_MODE=disabled até a autorização e validação do piloto.
+
+### Verificar Render → Neon
+
+Com o banco previamente criado e `CAREERMATCH_DB_INITIALIZE=0`, ative `CAREERMATCH_DB_CHECK_ON_START=1`. O servidor consulta as cinco tabelas sem ler registros ou executar DDL. Os logs de inicialização mostram somente `CareerMatch database startup check: OK` ou `FAILED`. A demonstração permanece disponível mesmo se a conexão falhar. O check não é um keep-alive periódico e não prova o fluxo OAuth.

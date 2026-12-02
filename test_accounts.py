@@ -156,3 +156,21 @@ class AccountTests(unittest.TestCase):
         with patch.dict('os.environ',{'CAREERMATCH_DB_INITIALIZE':'0'}):
             account=self.login()
             self.assertIsNotNone(account)
+
+    def test_preprovisioned_database_startup_probe(self):
+        from accounts import db_for, settings, verify_preprovisioned_database
+        db_for(settings())
+        with patch.dict('os.environ',{'CAREERMATCH_DB_INITIALIZE':'0','CAREERMATCH_DB_CHECK_ON_START':'1'}):
+            verify_preprovisioned_database()
+            with self.assertLogs('uvicorn.error',level='INFO') as logs:
+                with TestClient(app) as client:
+                    self.assertEqual(client.get('/api/health').status_code,200)
+            self.assertIn('CareerMatch database startup check: OK',' '.join(logs.output))
+
+    def test_startup_probe_failure_is_safe_for_demo(self):
+        with patch.dict('os.environ',{'CAREERMATCH_DB_CHECK_ON_START':'1'}), patch('accounts.verify_preprovisioned_database',side_effect=RuntimeError('secret connection details')):
+            with self.assertLogs('uvicorn.error',level='WARNING') as logs:
+                with TestClient(app) as client:
+                    self.assertEqual(client.get('/api/health').status_code,200)
+            self.assertIn('CareerMatch database startup check: FAILED',' '.join(logs.output))
+            self.assertNotIn('secret connection details',' '.join(logs.output))

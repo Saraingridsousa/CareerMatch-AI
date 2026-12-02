@@ -16,7 +16,10 @@
 - [x] Dashboard pessoal, biblioteca opt-in, planos persistentes e importação de visitante.
 - [x] Reescrita assistida de trecho autorizado e perguntas técnicas específicas.
 - [ ] Revisar política de privacidade de produção, controles de acesso ao banco, retenção, backups e quotas individuais de IA no PostgreSQL real.
-- [ ] Configurar credenciais OAuth e banco SQL persistente; validar Google real, revogação e sincronização em dois dispositivos.
+- [x] Provisionar Neon PostgreSQL 16 Free e credencial de aplicação read/write.
+- [x] Configurar URL do Neon no ambiente privado do Render.
+- [ ] Confirmar conexão real pelo log do startup check.
+- [ ] Configurar credenciais OAuth; validar Google real, revogação e sincronização em dois dispositivos.
 - [x] Criar serviço Render Free e confirmar status Live da rc.6: https://careermatch-ai-1osl.onrender.com/.
 - [x] Confirmar deploy Live da rc.7 no Render Free.
 - [x] Confirmar status Live da rc.8 no Render Free.

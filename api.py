@@ -15,7 +15,9 @@ from coach import build_plan
 from interview import questions, feedback
 from ai_service import configured
 from semantic import analyze_semantic, SemanticUnavailable
-import os, json
+import os, json, logging
+from contextlib import asynccontextmanager
+from starlette.concurrency import run_in_threadpool
 
 def release_version():
     try:
@@ -24,7 +26,19 @@ def release_version():
         return 'unknown'
 
 
-app = FastAPI(title="CareerMatch AI", version=release_version())
+@asynccontextmanager
+async def lifespan(application):
+    if os.getenv('CAREERMATCH_DB_CHECK_ON_START','0') == '1':
+        from accounts import verify_preprovisioned_database
+        try:
+            await run_in_threadpool(verify_preprovisioned_database)
+            logging.getLogger('uvicorn.error').info('CareerMatch database startup check: OK')
+        except Exception:
+            logging.getLogger('uvicorn.error').warning('CareerMatch database startup check: FAILED')
+    yield
+
+
+app = FastAPI(title="CareerMatch AI", version=release_version(), lifespan=lifespan)
 app.add_middleware(SafetyMiddleware)
 from accounts import router as accounts_router, settings, current_account
 from quotas import auth_required, reserve
