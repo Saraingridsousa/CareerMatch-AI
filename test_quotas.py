@@ -57,7 +57,7 @@ class QuotaTests(AccountTests):
         self.assertNotIn('PRIVATE',generate.call_args.args[0])
         self.assertIn('SQL',generate.call_args.args[0])
         self.assertEqual(self.client.get('/api/ai/status').json()['usage']['remaining'],1)
-        with patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'open'}):
+        with patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'open','CAREERMATCH_PILOT_EMAILS':'other@example.com'}):
             self.assertFalse(self.client.get('/api/ai/status').json()['configured'])
             self.assertEqual(self.client.post('/api/coach',json=data,headers=headers).status_code,403)
         with patch.dict('os.environ',{'CAREERMATCH_PILOT_AI':'0'}):

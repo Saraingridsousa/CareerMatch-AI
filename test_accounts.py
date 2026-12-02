@@ -242,4 +242,16 @@ class AccountTests(unittest.TestCase):
         with patch.dict('os.environ',{'CAREERMATCH_PILOT_PDF':'0'}):
             self.assertEqual(self.client.post('/api/pdf',files=files,headers=headers).status_code,403)
         with patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'open'}):
-            self.assertEqual(self.client.post('/api/pdf',files=files,headers=headers).status_code,403)
+            self.assertEqual(self.client.post('/api/pdf',files=files,headers=headers).status_code,200)
+            with patch.dict('os.environ',{'CAREERMATCH_PILOT_EMAILS':'other@example.com'}):
+                self.assertEqual(self.client.post('/api/pdf',files=files,headers=headers).status_code,403)
+
+    @patch.dict('os.environ',{'CAREERMATCH_ACCOUNT_MODE':'open','CAREERMATCH_PILOT_EMAILS':'other@example.com'})
+    def test_open_registration_without_pilot_features(self):
+        account=self.login()
+        status=self.client.get('/api/auth/me').json()
+        self.assertEqual(status['account']['id'],account['id'])
+        self.assertFalse(status['pilot'])
+        self.assertFalse(status['pilot_features'])
+        with patch.dict('os.environ',{'CAREERMATCH_PILOT_EMAILS':'test@example.com'}):
+            self.assertTrue(self.client.get('/api/auth/me').json()['pilot_features'])

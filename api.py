@@ -38,7 +38,7 @@ async def lifespan(application):
 
 app = FastAPI(title="CareerMatch AI", version=release_version(), lifespan=lifespan)
 app.add_middleware(SafetyMiddleware)
-from accounts import router as accounts_router, settings, current_account
+from accounts import router as accounts_router, settings, current_account, pilot_feature_access
 from quotas import auth_required, reserve
 app.include_router(accounts_router)
 from library import router as library_router
@@ -62,10 +62,13 @@ def check_ai_budget(use_ai, request, feature='coach'):
         if not pilot_ai_enabled() or feature != 'coach':
             raise HTTPException(403, 'IA externa desativada para este recurso na demonstração pública.')
         config = settings()
-        if not config or config['ACCOUNT_MODE'] != 'pilot':
-            raise HTTPException(403, 'IA disponível apenas durante o piloto restrito.')
-        if not current_account(request, config):
+        if not config:
+            raise HTTPException(403, 'IA disponível apenas para contas autorizadas.')
+        account = current_account(request, config)
+        if not account:
             raise HTTPException(401, 'Entre com uma conta autorizada para utilizar IA.')
+        if not pilot_feature_access(config, account):
+            raise HTTPException(403, 'IA disponível apenas para contas autorizadas.')
         if not configured():
             raise HTTPException(503, 'Gemini ainda não configurado. Use o modo local.')
     if not configured():
@@ -117,7 +120,7 @@ def ai_status(request: Request):
     required = auth_required() or public_demo()
     account = current_account(request, config) if config else None
     allowed = not required or account is not None
-    pilot = pilot_ai_enabled() and bool(config and config['ACCOUNT_MODE']=='pilot' and account)
+    pilot = pilot_ai_enabled() and pilot_feature_access(config, account)
     enabled = bool(configured() and allowed and (not public_demo() or pilot))
     features = {'coach':enabled,'rewrite':enabled and not public_demo()}
     from quotas import remaining

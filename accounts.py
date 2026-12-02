@@ -176,6 +176,10 @@ def current_account(request, config):
         return dict(row) if row else None
 
 
+def pilot_feature_access(config, account):
+    return bool(config and account and account['email'].strip().casefold() in config['PILOT_EMAILS'])
+
+
 def account_guard(request, account):
     if request.headers.get('x-careermatch-account') != account['id']:
         raise HTTPException(409, 'Sua conta mudou. Atualize a página.')
@@ -201,7 +205,7 @@ def me(request: Request):
         account = current_account(request, config) if config else None
     except SQLAlchemyError:
         raise HTTPException(503, 'Conta temporariamente indisponível. Tente novamente.') from None
-    return {'configured': bool(config), 'account': account, 'pilot': bool(config and config['ACCOUNT_MODE']=='pilot')}
+    return {'configured': bool(config), 'account': account, 'pilot': bool(config and config['ACCOUNT_MODE']=='pilot'), 'pilot_features':pilot_feature_access(config, account)}
 
 
 @router.get('/google')

@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {UserRound,ShieldCheck,LogOut,Trash2,CheckCircle2,BriefcaseBusiness,BookOpen,ArrowRight,Download} from 'lucide-react';
 
 export type Account={id:string;name:string;email:string};
-export type AuthState={configured:boolean;account:Account|null;pilot?:boolean};
+export type AuthState={configured:boolean;account:Account|null;pilot?:boolean;pilot_features?:boolean};
 export default function AccountPanel({auth,onGuest}:{auth:AuthState|null;onGuest:()=>void}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  async function exportData(){

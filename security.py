@@ -17,16 +17,16 @@ def pilot_pdf_enabled():
 
 def authorize_pdf(scope):
     # Import lazily to avoid a module cycle. Check before reading any upload body.
-    from accounts import settings, current_account, account_guard, mutation_guard
+    from accounts import settings, current_account, account_guard, mutation_guard, pilot_feature_access
     from starlette.requests import Request
     from fastapi import HTTPException
     config = settings()
-    if not pilot_pdf_enabled() or not config or config['ACCOUNT_MODE'] != 'pilot':
+    if not pilot_pdf_enabled() or not config:
         raise HTTPException(403, 'Importação de PDF restrita ao piloto.')
     request = Request(scope)
     account = current_account(request, config)
-    if not account:
-        raise HTTPException(403, 'Entre com uma conta autorizada para importar PDF.')
+    if not pilot_feature_access(config, account):
+        raise HTTPException(403, 'Importação de PDF disponível apenas para contas autorizadas.')
     account_guard(request, account)
     mutation_guard(request, config)
 
