@@ -202,3 +202,17 @@ test('Gemini tasks are rendered in the single interactive study plan',async({pag
  await expect(page.getByText('1 de 12 atividades concluídas')).toBeVisible();
  await expect(page.getByRole('heading',{name:'Complemento gerado pelo Gemini'})).toHaveCount(0);
 });
+
+test('analysis filters preserve the score and guide the user',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await page.getByRole('button',{name:'Analisar compatibilidade'}).click();
+ await expect(page.getByText('67%',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'A desenvolver (2)',exact:true}).click();
+ await expect(page.locator('.evidence-panel details')).toHaveCount(2);
+ await page.getByRole('textbox',{name:'Buscar competência'}).fill('sql');
+ await expect(page.locator('.evidence-panel details')).toHaveCount(1);
+ await expect(page.getByText('67%',{exact:true})).toBeVisible();
+ await page.getByRole('textbox',{name:'Buscar competência'}).fill('inexistente');
+ await expect(page.getByText('Nenhuma competência corresponde ao filtro.')).toBeVisible();
+});
