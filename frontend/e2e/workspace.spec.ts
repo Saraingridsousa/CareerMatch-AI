@@ -105,9 +105,33 @@ test('personal dashboard uses saved records and library supports filtering',asyn
  await page.goto('/');
  await expect(page.getByRole('heading',{name:'Olá, Ana!'})).toBeVisible();
  await expect(page.locator('.dashboard-stat').filter({hasText:'Cobertura média registrada'}).getByText('67%')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Cobertura por oportunidade'})).toBeVisible();
+ await expect(page.getByLabel('Cobertura de Dados Jr.')).toHaveAttribute('value','67');
+ await expect(page.getByLabel('Análises com lacuna em SQL')).toHaveAttribute('value','1');
+ await page.setViewportSize({width:1440,height:1000});
+ await page.screenshot({path:'test-results/portfolio-personal-dashboard.png',fullPage:true});
  await page.getByRole('button',{name:'Abrir minha biblioteca'}).click();
  await expect(page.getByRole('heading',{name:'Dados Jr.'})).toBeVisible();
  await page.getByRole('button',{name:'Entrevistas',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Prática SQL'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Dados Jr.'})).toHaveCount(0);
+});
+
+test('mobile navigation closes with Escape and theme persists',async({page})=>{
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await expect(page.getByRole('button',{name:'Entrar',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await expect(page.getByRole('navigation',{name:'Navegação principal'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(page.getByRole('button',{name:'Menu',exact:true})).toHaveAttribute('aria-expanded','false');
+ await page.getByRole('button',{name:'Modo escuro'}).click();
+ await expect(page.locator('.app')).toHaveClass(/dark/);
+ await page.reload();
+ await expect(page.locator('.app')).toHaveClass(/dark/);
+ await page.getByRole('button',{name:'Entrar',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Sua conta CareerMatch.'})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.screenshot({path:'test-results/portfolio-account-mobile.png',fullPage:true});
 });

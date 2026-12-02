@@ -7,6 +7,7 @@ flowchart LR
     User["Candidato"] --> UI["React + TypeScript"]
     UI --> DB["IndexedDB (visitante)"]
     API --> Accounts["Contas e sessões SQL"]
+    API --> Quotas["Quotas SQL de IA autenticada"]
     Accounts --> Google["Google OpenID Connect"]
     UI --> API["FastAPI"]
     API --> Engine["Motor lexical contextual"]

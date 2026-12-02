@@ -2,7 +2,7 @@
 
 > Seu próximo passo começa aqui.
 
-**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.5), em português.
+**Assistente de desenvolvimento de carreira centrado no candidato.** Versão candidata 1.0 (rc.6), em português.
 
 [![CareerMatch CI](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Saraingridsousa/CareerMatch-AI/actions/workflows/ci.yml)
 
@@ -26,6 +26,8 @@ CareerMatch AI ajuda a interpretar requisitos de vagas, reconhecer evidências e
 - Login Google opcional com perfil e sincronização de registros em banco SQL; sem acesso à senha, Gmail ou Drive.
 - Dashboard personalizado com métricas de registros reais, biblioteca de versões de currículo opt-in, análises detalhadas, planos e resumos de prática.
 - Reescrita assistida por Gemini mediante autorização do trecho selecionado; perguntas técnicas contextualizadas.
+- Navegação agrupada, preferência de tema persistente, gráficos reais da conta e notificações de ações.
+- Quotas diárias persistentes por conta e globais para IA autenticada.
 
 ## Executar a interface Streamlit (alternativa)
 Python 3.10+.
@@ -38,10 +40,10 @@ streamlit run app.py
 ```
 
 ## IA opcional
-Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. O coach envia somente nomes de competências do catálogo, status, pesos e horas de estudo, mediante consentimento. O simulador, mediante consentimento separado, envia a pergunta e a resposta escrita ao Gemini.
+Defina GEMINI_API_KEY e GEMINI_MODEL no ambiente do servidor. Nunca publique a chave. Com autenticação configurada, IA externa exige sessão válida e usa quotas SQL de tentativas (padrão: 10 por conta e 100 globais por dia UTC). Configure `CAREERMATCH_AI_ACCOUNT_DAILY` e `CAREERMATCH_AI_GLOBAL_DAILY`. O limite de curto prazo por processo continua ativo. O modo local sem autenticação mantém somente o limite por processo; não o exponha publicamente. Em hospedagem de modo completo, configure `CAREERMATCH_REQUIRE_AI_ACCOUNT=1` para bloquear IA se a autenticação estiver ausente. A demonstração pública sempre bloqueia IA externa. O coach envia somente nomes de competências do catálogo, status, pesos e horas de estudo, mediante consentimento. O simulador, mediante consentimento separado, envia a pergunta e a resposta escrita ao Gemini.
 
 ## Método e limites
-Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. O tracker usa IndexedDB no navegador para visitantes ou banco SQL por conta autenticada para dados de candidaturas e resumos salvos explicitamente; descrições completas e respostas não são armazenadas intencionalmente. O texto integral de currículos só é salvo com confirmação explícita em uma conta no modo completo (não na demonstração pública). O texto não é criptografado pela aplicação; configure proteção do banco e backups antes de permitir uso real. A API limita corpos de requisição, evita eco de entradas em erros de validação, aplica cabeçalhos de segurança e limita chamadas Gemini por processo. O Docker executa como usuário não root. Para implantação pública, ainda são necessários HTTPS, limites de conexão e CPU/memória no proxy, isolamento do parser PDF, monitoramento sem conteúdo sensível e, para IA externa, autenticação e orçamento compartilhado entre réplicas.
+Reconhecimento lexical com aliases, regras heurísticas de contexto e índice ponderado transparente. Negações, aprendizado e contradições reconhecidas não pontuam. As regras são conservadoras e podem produzir falsos positivos ou negativos; não identificam proficiência nem todos os requisitos. Embeddings locais são opcionais e sugerem evidências sem alterar o índice; o limiar ainda não foi calibrado com dados reais. PDF digital somente, sem OCR. Não é ferramenta de triagem de candidatos. O tracker usa IndexedDB no navegador para visitantes ou banco SQL por conta autenticada para dados de candidaturas e resumos salvos explicitamente; descrições completas e respostas não são armazenadas intencionalmente. O texto integral de currículos só é salvo com confirmação explícita em uma conta no modo completo (não na demonstração pública). O texto não é criptografado pela aplicação; configure proteção do banco e backups antes de permitir uso real. A API limita corpos de requisição, evita eco de entradas em erros de validação, aplica cabeçalhos de segurança e limita chamadas Gemini por processo e, no modo autenticado, por conta e orçamento global diário persistentes. O Docker executa como usuário não root. Para implantação pública, ainda são necessários HTTPS, limites de conexão e CPU/memória no proxy, isolamento do parser PDF, monitoramento sem conteúdo sensível e, para IA externa, validar autenticação, orçamento persistente e limites do provedor em produção.
 
 ## Testes
 `python -m unittest -v`
@@ -51,7 +53,7 @@ Execute `python evaluate.py` para avaliar o motor contra 10 exemplos sintéticos
 ## Roadmap
 Calibração dos embeddings multilíngues e avaliação com dados anotados; extração estruturada de requisitos; refinamento do otimizador; avaliação técnica das entrevistas, validação real de autenticação Google e preparação de publicação.
 
-## Interface React + FastAPI (v1.0.0-rc.5)
+## Interface React + FastAPI (v1.0.0-rc.6)
 
 Em dois terminais, na raiz do projeto:
 
@@ -112,7 +114,7 @@ O modelo é carregado apenas de arquivos locais, com código remoto desativado. 
 
 ## Publicação e operação
 
-A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, deixe Gemini e embeddings desconfigurados até definir autenticação, quotas e isolamento. O Kanban funciona localmente por navegador, sem cadastro, ou em banco SQL se o login Google estiver configurado. A implantação pública não é executada pelo CI atual. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
+A imagem Docker inclui a interface React e a API no mesmo serviço. Use uma plataforma de contêineres com HTTPS, porta definida em `PORT`, limites de recursos, proxy com limite de requisições e verificação de `/api/health`. Para demo pública, mantenha Gemini e embeddings desconfigurados. Antes de expor modo completo, valide autenticação, quotas compartilhadas, isolamento de PDF e proteção do banco. O Kanban funciona localmente por navegador, sem cadastro, ou em banco SQL se o login Google estiver configurado. A implantação pública não é executada pelo CI atual. O `render.yaml` oferece um Blueprint de serviço Docker no plano gratuito. No Render, conecte o repositório, escolha New > Blueprint e confirme o plano e os recursos antes de criar o serviço. O endereço será fornecido após a implantação. O plano gratuito pode suspender o serviço por inatividade.
 
 O Blueprint ativa `CAREERMATCH_PUBLIC_DEMO=1`: PDF, embeddings e Gemini são bloqueados no servidor, independentemente das chaves configuradas. A interface orienta o uso de dados fictícios. Análise textual, revisão, comparação, plano local, entrevista local e tracker continuam disponíveis. Para testar localmente este modo, execute `docker run --rm -p 8000:8000 -e CAREERMATCH_PUBLIC_DEMO=1 careermatch`. O modo completo permanece disponível localmente sem essa variável.
 

@@ -39,3 +39,7 @@ No Render, configure a URL HTTPS exata e as credenciais nas variáveis de ambien
 ## 5. Antes de lançar
 
 Valide login/cancelamento/logout/exclusão, sessão expirada, dois usuários e dois dispositivos com credenciais reais e PostgreSQL. Verifique logs do proxy (não registrar query de callback), limites de requisições, política de privacidade e backups. Os testes automatizados simulam o Google e usam SQLite temporário; não substituem a validação externa.
+
+## 6. Quotas de IA (modo completo)
+
+Com a autenticação configurada, o Gemini exige conta válida, origem da aplicação e identidade da sessão. O banco registra tentativas diárias por conta e globalmente (padrões 10 e 100, dia UTC), sem armazenar o prompt. Configure `CAREERMATCH_REQUIRE_AI_ACCOUNT=1` em um serviço hospedado de modo completo; isso bloqueia chamadas de IA caso a configuração de login esteja incompleta. `CAREERMATCH_PUBLIC_DEMO=1` bloqueia Gemini independentemente da conta. O modo de desenvolvimento sem login usa apenas a proteção por processo. Validar PostgreSQL e o orçamento do provedor antes da publicação.
