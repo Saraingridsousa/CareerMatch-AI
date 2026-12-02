@@ -47,10 +47,9 @@ class QuotaTests(AccountTests):
         account=self.login()
         headers={'Origin':'http://localhost','X-CareerMatch-Action':'1','X-CareerMatch-Account':account['id']}
         status=self.client.get('/api/ai/status').json()
-        self.assertEqual(status['features'],{'coach':True,'interview':False,'rewrite':False})
+        self.assertEqual(status['features'],{'coach':True,'rewrite':False})
         self.assertEqual(status['usage']['remaining'],2)
         self.assertEqual(self.client.post('/api/coach',json={**data,'consent':False},headers=headers).status_code,422)
-        self.assertEqual(self.client.post('/api/interview/feedback',json={'kind':'technical','skill':'SQL','answer':'PRIVATE','use_ai':True,'consent':True},headers=headers).status_code,403)
         self.assertEqual(self.client.post('/api/optimize/rewrite',json={'skill':'Python','excerpt':'PRIVATE','consent':True},headers=headers).status_code,403)
         result=self.client.post('/api/coach',json=data,headers=headers)
         self.assertEqual(result.status_code,200)

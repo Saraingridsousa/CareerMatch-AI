@@ -46,8 +46,8 @@ if __name__ == '__main__':
     expect('/api/optimize',200,data)
     expect('/api/compare',200,{'cv':data['cv'],'jobs':[{'title':'Vaga fictícia','description':data['job']}]})
     assert json.loads(expect('/api/coach',200,{**data,'hours':3}))['mode']=='local'
-    assert len(json.loads(expect('/api/interview',200,data))['questions'])>0
-    expect('/api/interview/feedback',200,{'kind':'technical','skill':'SQL','answer':'Usaria consultas em uma base fictícia.'})
+    expect('/api/interview',404,data)
+    expect('/api/interview/feedback',404,{'kind':'technical','skill':'SQL','answer':'Resposta fictícia.'})
     auth=json.loads(expect('/api/auth/me',200))
     assert auth['account'] is None
     expect('/api/auth/export',401 if auth['configured'] else 503)

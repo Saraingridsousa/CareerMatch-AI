@@ -13,7 +13,6 @@ class PublicDemoTests(unittest.TestCase):
         self.assertEqual(client.post('/api/pdf', files={'file':('test.pdf',b'%PDF-','application/pdf')}).status_code, 403)
         self.assertEqual(client.post('/api/semantic', json={'cv':'Python','job':'SQL'}).status_code, 403)
         self.assertEqual(client.post('/api/coach', json={'cv':'Python','job':'SQL','use_ai':True,'consent':True}).status_code, 403)
-        self.assertEqual(client.post('/api/interview/feedback', json={'kind':'technical','skill':'SQL','answer':'Resposta','use_ai':True,'consent':True}).status_code, 403)
         self.assertEqual(client.post('/api/analyze', json={'cv':'Python','job':'SQL'}).status_code, 200)
         self.assertEqual(client.post('/api/coach', json={'cv':'Python','job':'SQL'}).status_code, 200)
 

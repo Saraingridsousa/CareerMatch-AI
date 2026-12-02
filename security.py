@@ -34,7 +34,7 @@ def authorize_pdf(scope):
 MAX_BODY = 6_000_000
 JSON_LIMIT = 1_000_000
 BODY_DEADLINE = 25
-DEMO_WORK_PATHS = frozenset(('/api/analyze','/api/compare','/api/optimize','/api/coach','/api/interview','/api/interview/feedback'))
+DEMO_WORK_PATHS = frozenset(('/api/analyze','/api/compare','/api/optimize','/api/coach'))
 
 
 class SafetyMiddleware:

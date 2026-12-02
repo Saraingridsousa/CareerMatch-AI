@@ -11,7 +11,6 @@ from optimizer import review_resume, rewrite_excerpt
 from ai_service import AIUnavailable
 from analytics import compare_opportunities
 from coach import build_plan
-from interview import questions, feedback
 from ai_service import configured
 from semantic import analyze_semantic, SemanticUnavailable
 import os, json, logging
@@ -120,7 +119,7 @@ def ai_status(request: Request):
     allowed = not required or account is not None
     pilot = pilot_ai_enabled() and bool(config and config['ACCOUNT_MODE']=='pilot' and account)
     enabled = bool(configured() and allowed and (not public_demo() or pilot))
-    features = {'coach':enabled,'interview':enabled and not public_demo(),'rewrite':enabled and not public_demo()}
+    features = {'coach':enabled,'rewrite':enabled and not public_demo()}
     from quotas import remaining
     usage = remaining(config, account) if enabled and account else None
     return {'configured':enabled,'requires_account':required,'features':features,
@@ -135,34 +134,6 @@ def coach(data: CoachInput, request: Request):
         raise HTTPException(422, "Autorize o envio de competências ao Gemini.")
     check_ai_budget(data.use_ai, request)
     return build_plan(data.cv, data.job, data.hours, data.use_ai)
-
-
-class InterviewFeedbackInput(BaseModel):
-    kind: str = Field(max_length=20)
-    skill: str | None = Field(default=None, max_length=100)
-    answer: str = Field(min_length=1, max_length=4000)
-    use_ai: bool = False
-    consent: bool = False
-
-
-@app.post("/api/interview")
-def interview_questions(data: AnalysisInput):
-    if not data.cv.strip() or not data.job.strip():
-        raise HTTPException(422, "Preencha os dois campos.")
-    return questions(data.cv, data.job)
-
-
-@app.post("/api/interview/feedback")
-def interview_feedback(data: InterviewFeedbackInput, request: Request):
-    if not data.answer.strip():
-        raise HTTPException(422, "Preencha sua resposta.")
-    if data.use_ai and not data.consent:
-        raise HTTPException(422, "Autorize o envio da resposta ao Gemini.")
-    check_ai_budget(data.use_ai, request, 'interview')
-    try:
-        return feedback(data.kind, data.skill, data.answer, data.use_ai)
-    except ValueError as exc:
-        raise HTTPException(422, "Pergunta inválida.") from exc
 
 
 @app.get("/api/config")

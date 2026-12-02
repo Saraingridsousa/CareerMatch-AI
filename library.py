@@ -118,6 +118,8 @@ def list_records(request: Request, include_resumes: bool = True):
 def create_record(request: Request, record: CreateRecord):
     config, account = require_account(request)
     mutation_guard(request, config)
+    if record.payload.kind == 'interview':
+        raise HTTPException(410, 'Simulação de entrevistas descontinuada. Registros antigos continuam disponíveis para exportação ou exclusão.')
     if not record.title.strip():
         raise HTTPException(422,'Informe um título.')
     if record.payload.kind == 'resume' and public_demo():
