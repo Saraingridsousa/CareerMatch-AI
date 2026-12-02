@@ -53,3 +53,17 @@ class EngineTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_inline_sections(self):
+        result=analyze('SQL','Requisitos: SQL. Diferenciais: Excel')
+        self.assertEqual(result['score'],67)
+        self.assertEqual(result['coverage']['optional'],1)
+
+    def test_tool_aliases_and_related_evidence(self):
+        rows=analyze('Automatização de rotinas com pytest e SQLite','Automação\nTestes\nSQL')['rows']
+        self.assertEqual(len(rows),3)
+        self.assertTrue(all(r['found'] for r in rows))
+        self.assertFalse(analyze('Criação de dashboards','Power BI')['rows'][0]['found'])
+
+    def test_expanded_catalog(self):
+        self.assertEqual(analyze('DAX e Power Apps','DAX\nPower Apps')['score'],100)

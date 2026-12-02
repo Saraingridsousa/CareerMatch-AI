@@ -136,3 +136,7 @@ Após o próximo deploy, consulte [API version](https://careermatch-ai-1osl.onre
 ### Estado do piloto hospedado
 
 Google OAuth e Neon PostgreSQL estão integrados; o primeiro acesso real foi confirmado. O piloto é restrito à lista de e-mails autorizados. A integração Gemini opcional está preparada para complementar planos com dados estruturados de competências, condicionada a chave configurada, autorização, quotas e consentimento. Na demonstração, entrevistas, reescrita, PDF e embeddings permanecem locais/indisponíveis para IA externa. Use dados fictícios.
+
+### RC.11 — qualidade do diagnóstico e do coach
+
+O coach Gemini retorna JSON validado, com as três atividades e a entrega de cada uma das quatro semanas incorporadas diretamente aos cartões interativos. Foco e carga horária são definidos localmente; resposta inválida mantém o plano local. O catálogo textual foi ampliado com variantes reconhecíveis, sem inferir ferramentas por atividades relacionadas. A extração do PDF preserva seções e normaliza quebras simples de prosa; layouts em múltiplas colunas ainda exigem revisão. O piloto continua restrito; embeddings locais ainda não estão habilitados no Render. O envio de texto privado ao provedor continua bloqueado na demonstração.

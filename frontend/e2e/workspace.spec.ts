@@ -191,3 +191,17 @@ test('visitor dashboard preview is fictitious and does not load private account 
  await page.getByRole('button',{name:'Voltar ao início'}).click();
  await expect(page.getByRole('button',{name:'Explorar demonstração'})).toBeVisible();
 });
+
+test('Gemini tasks are rendered in the single interactive study plan',async({page})=>{
+ await page.route('**/api/ai/status',route=>route.fulfill({json:{configured:true,features:{coach:true},usage:{remaining:3}}}));
+ await page.route('**/api/coach',route=>route.fulfill({json:{mode:'gemini',weeks:[1,2,3,4].map(week=>({week,focus:'SQL',hours:5,tasks:['Consulta de treino '+week,'Validar dados '+week,'Registrar resultados '+week],deliverable:'Entrega '+week})),skills:[],ai_advice:null,warning:null,note:'Plano fictício'}}));
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explorar demonstração'}).click();
+ await page.locator('.sidebar').getByRole('button',{name:'Coach de carreira'}).click();
+ await page.getByLabel(/Autorizo enviar nomes de competências/).check();
+ await page.getByRole('button',{name:'Personalizar com Gemini'}).click();
+ await expect(page.getByText('Atividades personalizadas pelo Gemini',{exact:false})).toBeVisible();
+ await page.getByLabel('Consulta de treino 1').check();
+ await expect(page.getByText('1 de 12 atividades concluídas')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Complemento gerado pelo Gemini'})).toHaveCount(0);
+});

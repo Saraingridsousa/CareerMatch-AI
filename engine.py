@@ -19,6 +19,27 @@ SKILLS.update({
     'C#': ['c#', 'c sharp'], 'C++': ['c++', 'cpp'],
 })
 
+# Recognizable variants only: related activities are not proof of a specific tool.
+SKILLS['Power BI'] += ['power-bi', 'microsoft power bi']
+SKILLS['SQL'] += ['sql server', 'sqlite', 'mariadb']
+SKILLS['Testes'] += ['teste unitario', 'testes unitarios', 'teste automatizado', 'testes automatizados', 'pytest', 'jest', 'junit', 'unit tests', 'automated testing']
+SKILLS['Comunicação'] += ['comunicacao verbal', 'comunicacao escrita', 'comunicacao interpessoal', 'oral communication', 'written communication']
+SKILLS['Automação'] += ['automatizacao', 'process automation']
+SKILLS['Inglês'] += ['english language']
+SKILLS.update({
+    'DAX':['dax'],
+    'GitHub Actions':['github actions'], 'Selenium':['selenium'],
+    'Playwright':['playwright'], 'Dashboards':['dashboard','dashboards'],
+    'Modelagem de dados':['modelagem de dados','data modeling','data modelling'],
+    'Governança de dados':['governanca de dados','data governance'],
+    'Qualidade de dados':['qualidade de dados','data quality'],
+    'Power Apps':['power apps','powerapps'],
+    'Inteligência artificial':['inteligencia artificial','artificial intelligence'],
+    'IA generativa':['ia generativa','generative ai','genai'],
+    'RAG':['rag','retrieval augmented generation'],
+    'LLM':['llm','llms','large language models'],
+})
+
 OPTIONAL = r'\b(diferencia(?:l|is)|desejave(?:l|is)|nice to have|opciona(?:l|is)|preferred|desirable)\b'
 REQUIRED = r'\b(requisitos?|obrigatorios?|necessarios?|required|must have|qualificacoes|responsabilidades|requirements)\b'
 NEGATIVE = r'\b(nao (?:tenho|possuo|conheco|domino|sei|utilizei|usei|trabalhei|tive)|sem (?:experiencia|conhecimento|dominio|pratica|familiaridade)|no (?:experience|knowledge|familiarity)|never (?:used|worked)|not familiar|do not (?:have|know)|don.t (?:have|know))\b'
@@ -31,6 +52,7 @@ def normalize(text):
 
 
 def contains(text, aliases):
+    text = re.sub(r'\s+', ' ', text)
     return any(re.search(r'(?<!\w)' + re.escape(normalize(a)) + r'(?!\w)', text)
                for a in aliases)
 
@@ -38,7 +60,9 @@ def contains(text, aliases):
 def job_lines(job):
     """Carry requirement headings across bullet lists."""
     weight = 2
-    for line in re.split(r'\n|;', job):
+    # Split explicit inline headings, e.g. 'Requisitos: SQL. Diferenciais: Excel'.
+    sections = re.sub(r'(?i)(?<!\w)(diferenciais?|desejáveis?|desejaveis?|requisitos?|requirements|nice to have|preferred)\s*:', r'\n\1:', job)
+    for line in re.split(r'\n|;', sections):
         line = line.strip()
         if not line:
             continue
@@ -98,7 +122,7 @@ def analyze(cv, job):
     total = sum(r['weight'] for r in rows)
     covered = sum(r['weight'] for r in rows if r['found'])
     return {'score': round(100 * covered / total) if total else None,
-            'rows': rows, 'method': 'contextual-lexical-v1',
+            'rows': rows, 'method': 'contextual-lexical-v2',
             'coverage': {'covered_weight': covered, 'total_weight': total,
                          'required': sum(r['weight'] == 2 for r in rows),
                          'optional': sum(r['weight'] == 1 for r in rows)}}

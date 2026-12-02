@@ -1,5 +1,6 @@
 """Bounded subprocess for text-only extraction; no network calls or permanent file storage."""
 import json
+import re
 import os
 import sys
 import subprocess
@@ -34,6 +35,30 @@ def extract_pdf(raw):
         _slot.release()
 
 
+def clean_page(text):
+    """Conservative line-wrap cleanup; preserve headings, bullets and negation."""
+    text = text.replace('\u00ad','').replace('\u00a0',' ')
+    output = []
+    for raw in text.splitlines():
+        line = re.sub(r'[ \t]+',' ',raw).strip()
+        if not line:
+            if output and output[-1]:
+                output.append('')
+            continue
+        previous = output[-1] if output else ''
+        # Join prose only when the following line starts with a lowercase word.
+        # Never join standalone uppercase headings, bullets, dates or negation.
+        if (previous and len(previous.split()) >= 2 and not previous.isupper()
+                and not previous.endswith(('.',':',';','!','?'))
+                and not re.match(r'^[•●▪‣*–—-]|^\d', previous)
+                and line[0].islower()
+                and not re.match(r'(?i)^(não|nao|sem|estudando|aprendendo|never|no experience)\b',line)):
+            output[-1] += ' ' + line
+        else:
+            output.append(line)
+    return '\n'.join(output).strip()
+
+
 def worker():
     if sys.platform.startswith('linux'):
         import resource
@@ -53,7 +78,7 @@ def worker():
         chunks = []
         remaining = 30000
         for page in reader.pages:
-            chunk = (page.extract_text() or '')[:remaining]
+            chunk = clean_page((page.extract_text() or '')[:remaining])[:remaining]
             chunks.append(chunk)
             remaining -= len(chunk)+1
             if remaining<=0:
